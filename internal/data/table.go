@@ -452,7 +452,7 @@ func totalRow(recs []record, cols []column, fields []string, dec, lang, shown st
 			continue
 		}
 		sum := new(big.Rat)
-		scale, comma := 0, false
+		scale := 0
 		for _, r := range recs {
 			n, ok := r.cells[col.Field]
 			v := ""
@@ -469,17 +469,14 @@ func totalRow(recs []record, cols []column, fields []string, dec, lang, shown st
 			sum.Add(sum, x)
 			if i := strings.LastIndexAny(v, ".,"); i >= 0 && !strings.ContainsAny(v, "eE") {
 				scale = max(scale, len(v)-i-1)
-				comma = comma || v[i] == ','
 			}
 		}
 		var text string
 		if col.Decimals != nil {
 			text = formatDecimal(sum, *col.Decimals, lang)
 		} else {
-			text = sum.FloatString(scale)
-			if comma {
-				text = strings.Replace(text, ".", ",", 1)
-			}
+			_, mark := words.Separators(lang)
+			text = strings.Replace(sum.FloatString(scale), ".", mark, 1)
 		}
 		if col.Unit != "" {
 			text += "\u00a0" + escapeMarkdown(Value{Text: col.Unit})
@@ -532,7 +529,11 @@ func cell(rec record, col column, dec, lang string) (string, bool, error) {
 	case col.Decimals != nil:
 		text = formatDecimal(num, *col.Decimals, lang)
 	default:
-		text = escapeMarkdown(Value{Text: n.Value, Markdown: n.Tag == "!md"})
+		v := n.Value
+		if isNum && unquoted(n) {
+			v = DecimalMark(v, lang)
+		}
+		text = escapeMarkdown(Value{Text: v, Markdown: n.Tag == "!md"})
 		text = strings.Join(strings.Fields(text), " ")
 		if n.Tag == "!md" {
 			text = strings.ReplaceAll(text, "|", `\|`)
