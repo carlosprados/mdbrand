@@ -47,6 +47,9 @@ func (s *Store) fill(text string, protected [][2]int, render func(Value) string)
 			continue
 		}
 		b.WriteString(text[last:m[0]])
+		if v.Unquoted {
+			v.Text = DecimalMark(v.Text, s.Lang)
+		}
 		b.WriteString(render(v))
 		last = m[1]
 	}

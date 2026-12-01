@@ -193,7 +193,9 @@ prose, captions or front matter (quote that scalar):
 - `{{data.ec2[t3.micro].vcpu}}` — a record by its `id` field
 
 Values print literally, Markdown characters included; tag a YAML value `!md`
-to have it read as Markdown. A wrong key stops the build listing the real ones.
+to have it read as Markdown. A bare number takes the document's decimal mark
+(`24.0` → `24,0` in Spanish, no thousands mark: `2025` stays); quote a
+version (`"1.10"`) to keep its point. A wrong key stops the build listing the real ones.
 Name anchor-only entries with a leading `_` (`_base: &base {…}`). Run
 `mdbrand data doc.md` before writing placeholders instead of opening the files.
 Another project's data goes in as a named root, `data: [data, {tao: ../tao/data}]`:

@@ -213,6 +213,7 @@ func (p *prepared) fill(inputs *[]string) error {
 	if p.store, err = data.Open(o.Input, d.Meta.Options.Data); err != nil {
 		return err
 	}
+	p.store.Lang = d.Meta.Lang
 	if body, err = fillData(o, d, p.store, body, figs); err != nil {
 		return err
 	}

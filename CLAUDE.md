@@ -197,6 +197,10 @@ Do not relax one without understanding what it cost.
     splits on commas alone and drew one bar of a `;` export. A field it plots that
     mixes numbers and text fails: Vega-Lite drew Ávila alone, exit 0, when
     an English document read a Spanish CSV.
+    A bare number (unquoted YAML/JSON, any CSV cell) takes `lang`'s decimal
+    mark and nothing more — a Spanish page said "24.0 W" — with no thousands
+    mark, since a year or a postcode must read as written; a quoted "1.10"
+    is text. mdlive's internal/data does the same (`DecimalMark`).
     `\{\{y\}\}` is two literal braces: pandoc dropped the backslashes and
     counted a placeholder mdbrand did not fill, and the build stopped.
     A ```` ```kpi ```` block is mdlive's syntax, key for key and message for

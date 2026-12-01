@@ -34,6 +34,10 @@ type Store struct {
 	named  map[string]string // named roots, directory or file, by name
 	cache  map[string]*yaml.Node
 	refs   map[string]bool
+
+	// Lang is the document's language, set by the caller after Open: a number
+	// the data writes 24.0 prints with its decimal mark, 24,0 in Spanish.
+	Lang string
 }
 
 // Root is one entry of mdbrand.data. A named root's namespaces sit under its
@@ -119,6 +123,9 @@ func (s *Store) Refs() []string {
 type Value struct {
 	Text     string
 	Markdown bool
+	// Unquoted is a scalar the data did not quote, so a number in it is a
+	// number: "1.10" quoted is a version and prints as it is.
+	Unquoted bool
 }
 
 // Lookup resolves a path such as data.maquinas[m5.large].ram to a scalar.
@@ -136,7 +143,7 @@ func (s *Store) Lookup(expr string) (Value, error) {
 	if n.ShortTag() == "!!null" {
 		return Value{}, fmt.Errorf("%s has no value (it is null in the data)", expr)
 	}
-	return Value{Text: n.Value, Markdown: n.Tag == "!md"}, nil
+	return Value{Text: n.Value, Markdown: n.Tag == "!md", Unquoted: unquoted(n)}, nil
 }
 
 // Node resolves a path to whatever it names, for callers that want a whole

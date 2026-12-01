@@ -247,7 +247,7 @@ if [ $status -eq 0 ] && command -v pdftotext >/dev/null; then
 	text="$(pdftotext -layout "$work/data.pdf" - 2>/dev/null | sed 's/\xc2\xa0/ /g' | tr -s '[:space:]' ' ')"
 	for phrase in \
 		"ofrece 4 vCPU, 16 GiB de RAM y 100 GB" \
-		"a 0.192 €/hora" \
+		"a 0,192 €/hora" \
 		"hereda 50 GB de disco de la familia m5" \
 		'1.500 $ *neto* para @acme' \
 		"[aparte] & ~ ^" \

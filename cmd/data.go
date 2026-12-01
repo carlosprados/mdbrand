@@ -32,7 +32,9 @@ data/ is reachable without its files colliding with the document's own:
 
 A name two roots answer to stops the build.
 
-In the document, {{data.path}} prints one value, as written in the file:
+In the document, {{data.path}} prints one value, as written in the file
+(a bare number takes the document's decimal mark: 24.0 is 24,0 in Spanish;
+quote a version, "1.10", to keep its point):
 
   {{data.cliente.nombre}}
   {{data.maquinas[m5.large].ram}}     brackets for keys with dots or spaces
