@@ -215,6 +215,28 @@ caption: Instancias m5
 ```
 ````
 
+A ```` ```kpi ```` block is a row of key figures as boxes. It has mdlive's
+syntax, so the same source builds the page and the PDF:
+
+````markdown
+```kpi caption="Situación a 30 de noviembre"
+- label: Nodos conectados       # required
+  value: data.flota[GW-05].nodos  # required: a number, a text or a data path
+  unit: nodos                   # bound to the value with a no-break space
+  decimals: 0                   # optional; else the digits as written
+  delta: 12.5                   # a number: sign, arrow, and ok/ko colour
+  delta_unit: "%"
+  better: up                    # up (default), down, or none (always grey)
+  note: frente a octubre
+```
+````
+
+Numbers print as a table prints them (`1.250.000`, `13,60`, a real minus
+sign). The page sets at most four boxes to a row, edged in the brand's
+primary; a .docx, .pptx or .epub gets the same rows as a table. An unknown key,
+a missing label or value, a change that is not a number, and a data path that
+leads nowhere stop the build.
+
 Or `![Caption](data/file.csv)` alone on a line for a whole file. A CSV's
 separator, BOM and decimal commas are handled; Latin-1 and ragged rows are
 refused. A missing field fails the build: write `field: ~` for an empty cell.

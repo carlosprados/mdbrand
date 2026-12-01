@@ -344,6 +344,27 @@ fi
 # ended, its heading and a line at the foot. Each ::: {.keep} must start and
 # end on one page, its footnote with it, and the .docx must keep it together.
 echo
+echo "testdata/kpi.md — key figures as boxes, mdlive's syntax"
+out="$("$bin" build "$root/testdata/kpi.md" --to pdf,docx -o "$work/kpi.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+if [ $status -eq 0 ]; then
+	txt="$(pdftotext "$work/kpi.pdf" - | tr -s '[:space:]' ' ')"
+	# The digits as written, the marks of Spanish, a minus sign, the unit bound.
+	missing=""
+	for v in "16 GiB" "13,60 W" "1.250.000 €" "+12,5 %" "−0,8 W" "0,340 $" "−0,012" "Situación a 30 de noviembre"; do
+		has -F "$v" <<<"$txt" || missing="$missing \"$v\""
+	done
+	[ -z "$missing" ] && ok "every figure prints as a table would print it" || bad "the PDF lacks$missing"
+	# The arrows are drawn, not typed: no face is asked for a glyph it may lack.
+	has -F "▲" <<<"$txt" && bad "the PDF's arrows are characters" || ok "the PDF's arrows are drawn"
+	has -F "label:" <<<"$txt" && bad "a kpi block printed as code" || ok "no kpi block printed as code"
+	xml="$(unzip -p "$work/kpi.docx" word/document.xml)"
+	grep -qF "▲" <<<"$xml" && grep -qF "1.250.000" <<<"$xml" && ok "the .docx has the boxes as a table" || bad "the .docx lacks the boxes"
+fi
+
 echo "testdata/keep.md — blocks that do not break across pages"
 out="$("$bin" build "$root/testdata/keep.md" --to pdf,docx -o "$work/keep.pdf" 2>&1)"
 status=$?
@@ -1242,6 +1263,8 @@ fi
 # ------------------------------------------------------------------- the traps
 # file · expected exit (ok|fail) · a phrase the message must carry · extra args
 traps=(
+	"kpi-delta.md|fail|delta \"subiendo\" is not a number"
+	"kpi-key.md|fail|unknown key detla: the keys are label, value"
 	"wide-code.md|ok|columns, where"
 	"illegible-figure.md|fail|below the 8.0pt floor"
 	"illegible-figure.md|fail|layout-engine: elk"

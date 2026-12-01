@@ -21,6 +21,29 @@ La instancia m5.xlarge ofrece {{data.maquinas[m5.xlarge].cpu}} vCPU y
 
 {{data.cliente.condiciones}}
 
+# Cifras clave
+
+Las cifras que abren un informe, en cajas, con la variación, su flecha y un
+color que dice si es buena. El valor puede salir de los datos, como en las
+tablas:
+
+```kpi caption="Situación a 9 de octubre"
+- label: Memoria de la m5.xlarge
+  value: data.maquinas[m5.xlarge].ram
+  unit: GiB
+  delta: 100
+  delta_unit: "%"
+  note: frente a la m5.large
+- label: Coste en Ávila
+  value: data.sedes[1].coste
+  unit: €
+  delta: -150.5
+  better: down
+- label: Sedes
+  value: 3
+  delta: 0
+```
+
 # Tablas desde los datos
 
 Filtrada, ordenada por memoria, con unidades, decimales redondeados en notación

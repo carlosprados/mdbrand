@@ -199,8 +199,15 @@ Do not relax one without understanding what it cost.
     an English document read a Spanish CSV.
     `\{\{y\}\}` is two literal braces: pandoc dropped the backslashes and
     counted a placeholder mdbrand did not fill, and the build stopped.
+    A ```` ```kpi ```` block is mdlive's syntax, key for key and message for
+    message, so one source builds the page and the PDF; a change to either
+    parser is told to the other. Its values print as a table's do, and its
+    arrows are drawn — a PDF path in XeLaTeX, a polygon in Typst — since
+    Latin Modern Math has no ▴ and a body face may lack ▲. spans.lua writes
+    nothing for LaTeX outside the block: a beamer frame reads its body as an
+    argument, where a macro's `#1` stopped the build.
     → `internal/data/*_test.go`, `internal/fig/vega_test.go`,
-    `testdata/data.md`, `testdata/literal-chars.md`, and `testdata/traps/unknown-data-key.md`,
+    `testdata/data.md`, `testdata/kpi.md`, `traps/kpi-*.md`, `testdata/literal-chars.md`, and `testdata/traps/unknown-data-key.md`,
     `table-typo.md`, `chart-mixed-data.md`.
 
 14. **No page break leaves fewer than `tex.TableKeep` rows of a table on
