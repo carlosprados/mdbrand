@@ -311,8 +311,198 @@ local function keep(el)
   return out
 end
 
+-- A ```kpi block, which mdbrand wrote as nested divs: one .mdbrand-kpi per
+-- card holding a label, a value, and perhaps a change and a note. The page
+-- sets them as boxes, at most four to a row and the rows balanced, each
+-- edged in the brand's primary; a writer whose reader lays out the page gets
+-- a table. The arrows are drawn, not typed, on the page: the body face may
+-- not have ▲, nor Latin Modern Math its ▴, and a missing glyph stops the
+-- build. XeLaTeX draws them as a PDF path, in the colour of the words.
+-- Nothing is defined for LaTeX: a beamer frame reads its body as an
+-- argument, where a macro's #1 is an illegal parameter and a definition
+-- does not outlive the frame. A value too wide for its box steps down from
+-- \Large to \normalsize, since a number broken over two lines reads as two.
+local kpiRows = 0
+local kpiTyp = [[
+#let mdbrand-kpi-value(body) = layout(size => {
+  let fit = (1.44em, 1.2em, 1em).find(s => measure(text(size: s, weight: "bold", body)).width <= size.width)
+  text(size: if fit == none { 1em } else { fit }, weight: "bold", body)
+})]]
+
+local function kpiParts(card)
+  local p = {}
+  for _, b in ipairs(card.content) do
+    if b.t == "Div" then
+      p[b.classes[1]:gsub("^mdbrand%-kpi%-", "")] = pandoc.utils.blocks_to_inlines(b.content)
+    end
+  end
+  return p
+end
+
+local arrows = { ["▲"] = { tex = "\\hbox to 5.8bp{\\vrule width 0pt height 5bp\\special{pdf:content 0 0 m 5.8 0 l 2.9 5 l h f}\\hss}", typ = "polygon(fill: text.fill, (0pt, 0.55em), (0.32em, 0pt), (0.64em, 0.55em))" },
+  ["▼"] = { tex = "\\hbox to 5.8bp{\\vrule width 0pt height 5bp\\special{pdf:content 0 5 m 5.8 5 l 2.9 0 l h f}\\hss}", typ = "polygon(fill: text.fill, (0pt, 0pt), (0.64em, 0pt), (0.32em, 0.55em))" } }
+
+local function drawArrows(inlines, format)
+  return pandoc.Inlines(inlines):walk({ Str = function(s)
+    local a = arrows[s.text]
+    if not a then
+      -- No change is "= 0", and the colour's own [ before it is where Typst
+      -- reads a leading = as a heading.
+      if s.text == "=" and format == "typst" then
+        return pandoc.RawInline("typst", "\\=")
+      end
+      return nil
+    end
+    if format == "latex" then
+      return pandoc.RawInline("latex", a.tex)
+    end
+    return pandoc.RawInline("typst", "#box(context " .. a.typ .. ")")
+  end })
+end
+
+local function kpis(el)
+  local cards, caption = {}, nil
+  for _, b in ipairs(el.content) do
+    if b.t == "Div" and b.classes:includes("mdbrand-kpi") then
+      cards[#cards + 1] = kpiParts(b)
+    elseif b.t == "Div" and b.classes:includes("mdbrand-kpi-caption") then
+      caption = pandoc.utils.blocks_to_inlines(b.content)
+    end
+  end
+  local nrows = math.ceil(#cards / 4)
+  local per = math.ceil(#cards / nrows)
+  local muted = named["muted"]
+  if muted then
+    io.stderr:write("MDBRAND-NAMED muted\n")
+  end
+  local out = pandoc.List()
+
+  if FORMAT == "latex" or FORMAT == "beamer" then
+    local grey = muted and ("\\color[HTML]{" .. muted.hex .. "}") or ""
+    local w = string.format("\\dimexpr(\\linewidth-%dmm-%dpt)/%d\\relax", (per - 1) * 4, per * 8, per)
+    local function raw(s) return pandoc.RawInline("latex", s) end
+    for r = 0, nrows - 1 do
+      local row = pandoc.List({ raw("\\par\\medskip\\noindent\\hbox to\\linewidth{%\n") })
+      for i = r * per + 1, math.min((r + 1) * per, #cards) do
+        local c = cards[i]
+        if i > r * per + 1 then
+          row:insert(raw("\\hskip 4mm"))
+        end
+        row:insert(raw("{\\color{brandPrimary}\\vrule width 2pt}\\hskip 6pt\\begin{minipage}[t]{" .. w .. "}\\raggedright\n{\\small" .. grey .. " "))
+        row:extend(c.label)
+        row:insert(raw("\\par}\\vspace{2pt}{\\sbox0{\\Large\\bfseries "))
+        row:extend(c.value)
+        row:insert(raw("}\\ifdim\\wd0>\\linewidth\\sbox0{\\large\\bfseries "))
+        row:extend(c.value)
+        row:insert(raw("}\\fi\\ifdim\\wd0>\\linewidth\\sbox0{\\normalsize\\bfseries "))
+        row:extend(c.value)
+        row:insert(raw("}\\fi\\usebox0}\\par"))
+        if c.delta then
+          row:insert(raw("\\vspace{2pt}{\\small\\bfseries "))
+          row:extend(drawArrows(c.delta, "latex"))
+          row:insert(raw("\\par}"))
+        end
+        if c.note then
+          row:insert(raw("{\\footnotesize" .. grey .. " "))
+          row:extend(c.note)
+          row:insert(raw("\\par}"))
+        end
+        row:insert(raw("\\end{minipage}"))
+      end
+      row:insert(raw("\\hfil}\\par"))
+      out:insert(pandoc.Plain(row))
+    end
+    if caption then
+      local cap = pandoc.List({ raw("\\smallskip{\\centering\\small ") })
+      cap:extend(caption)
+      cap:insert(raw("\\par}"))
+      out:insert(pandoc.Plain(cap))
+    end
+    out:insert(pandoc.RawBlock("latex", "\\medskip"))
+    return out
+  end
+
+  if FORMAT == "typst" then
+    kpiRows = kpiRows + 1
+    if kpiRows == 1 then
+      out:insert(pandoc.RawBlock("typst", kpiTyp))
+    end
+    local grey = muted and ('rgb("#' .. muted.hex .. '")') or "text.fill"
+    local function raw(s) return pandoc.RawInline("typst", s) end
+    -- Each part opens a content block, where Typst reads a leading = as a
+    -- heading and + or - as a list: "= 0" printed as a heading "0".
+    local function part(open, inlines)
+      local l = pandoc.List({ raw(open) })
+      local first = inlines[1]
+      if first and first.t == "Str" and first.text:match("^[=+%-/]") then
+        l:insert(raw("\\"))
+      end
+      l:extend(inlines)
+      l:insert(raw("]"))
+      return l
+    end
+    local row = pandoc.List({ raw("#block(above: 1.2em, below: 1.2em, grid(columns: (1fr,) * " .. per ..
+      ", column-gutter: 4mm, row-gutter: 4mm, ") })
+    for i, c in ipairs(cards) do
+      row:insert(raw((i > 1 and ", " or "") .. "block(width: 100%, stroke: (left: 2pt + brand-primary), inset: (left: 6pt, y: 1pt))[#set par(justify: false); #stack(spacing: 3pt, "))
+      row:extend(part("text(size: 0.9em, fill: " .. grey .. ")[", c.label))
+      row:extend(part(", mdbrand-kpi-value[", c.value))
+      if c.delta then
+        row:extend(part(", text(size: 0.9em, weight: \"bold\")[", drawArrows(c.delta, "typst")))
+      end
+      if c.note then
+        row:extend(part(", text(size: 0.8em, fill: " .. grey .. ")[", c.note))
+      end
+      row:insert(raw(")]"))
+    end
+    row:insert(raw("))"))
+    out:insert(pandoc.Plain(row))
+    if caption then
+      local cap = pandoc.List({ raw("#align(center, text(size: 0.9em)[") })
+      cap:extend(caption)
+      cap:insert(raw("])"))
+      out:insert(pandoc.Plain(cap))
+    end
+    return out
+  end
+
+  -- .docx, .pptx, .epub: a table of the same rows, no caption of its own,
+  -- since a numbered "Table" is not what the author wrote.
+  local rows = {}
+  for r = 0, nrows - 1 do
+    local row = {}
+    for i = r * per + 1, (r + 1) * per do
+      local c = cards[i]
+      local cell = {}
+      if c then
+        cell = { pandoc.Para(c.label), pandoc.Para({ pandoc.Strong(c.value) }) }
+        if c.delta then
+          cell[#cell + 1] = pandoc.Para(c.delta)
+        end
+        if c.note then
+          cell[#cell + 1] = pandoc.Para(c.note)
+        end
+      end
+      row[#row + 1] = cell
+    end
+    rows[#rows + 1] = row
+  end
+  local aligns, widths = {}, {}
+  for i = 1, per do
+    aligns[i], widths[i] = pandoc.AlignLeft, 0
+  end
+  out:insert(pandoc.utils.from_simple_table(pandoc.SimpleTable({}, aligns, widths, {}, rows)))
+  if caption then
+    out:insert(pandoc.Para({ pandoc.Emph(caption) }))
+  end
+  return out
+end
+
 function Div(el)
   check(el)
+  if el.classes:includes("mdbrand-kpis") then
+    return kpis(el)
+  end
   -- pandoc's pptx writer keeps two columns and drops the rest in silence.
   if FORMAT == "pptx" and el.classes:includes("columns") then
     local n = 0

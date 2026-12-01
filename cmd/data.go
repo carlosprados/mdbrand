@@ -68,6 +68,19 @@ does not exist stops the build naming the ones that do; a record missing a
 column's field too (field: ~ is a deliberately empty cell), and a blank or
 text cell in a totalled column.
 
+Key figures are boxes from a fenced block, mdlive's syntax:
+
+  ` + "```kpi caption=\"Situación a 30 de noviembre\"" + `
+  - label: Memoria             required
+    value: data.maquinas[m5.xlarge].ram   a number, a text or a data path
+    unit: GiB
+    decimals: 0                 else the digits as written
+    delta: 12.5                 a number: sign, arrow, ok/ko colour
+    delta_unit: "%"
+    better: up                  up (default), down, none
+    note: frente a octubre
+  ` + "```" + `
+
 A Vega-Lite chart reads the same records with "data": {"name": "maquinas"},
 numbers parsed as the tables parse them. A field it plots that mixes numbers
 and text stops the build, since Vega-Lite would drop the text without a word.

@@ -548,6 +548,18 @@ caption: Instancias m5 para {{data.cliente.nombre}}
 - The short form `![Sedes](data/sedes.csv)`, on its own line, is a table of the
   whole file as it is; the text in brackets is the caption.
 
+**Key figures** are boxes from a ```` ```kpi ```` block, in
+[mdlive](https://github.com/carlosprados/mdlive)'s syntax so one source builds
+the page and the PDF: a YAML list of cards with `label` and `value` (a number,
+a text or a data path), and optionally `unit`, `decimals`, `delta`,
+`delta_unit`, `better` (`up`, `down`, `none`) and `note`, plus
+`caption="…"` on the fence. A value prints as a table would print it; a change
+carries its sign, an arrow drawn rather than typed, and the named colour `ok`
+or `ko`, so its contrast is checked as theirs is. At most four boxes to a row,
+the rows balanced; a .docx, .pptx or .epub gets the rows as a table. An unknown
+key, a missing label or value, a change that is not a number and a data path
+that leads nowhere stop the build.
+
 **Charts** read the same data by name: `"data": {"name": "sedes"}` in a
 Vega-Lite spec is filled with the records a table of `data.sedes` would show,
 numbers parsed by the same rule — so a Spanish spreadsheet's `1250,5` is a

@@ -12,7 +12,8 @@ import (
 )
 
 // Tables replaces every ```table block, and every link to a data file standing
-// on its own line, with the Markdown table it describes. A table fence inside
+// on its own line, with the Markdown table it describes, and every ```kpi
+// block with the boxes it describes. A table fence inside
 // another code block is an example of one and is left alone — which is why the
 // fences are followed line by line rather than matched by a pattern.
 func (s *Store) Tables(md, lang string) (string, error) {
@@ -36,14 +37,23 @@ func (s *Store) Tables(md, lang string) (string, error) {
 			}
 		}
 		info := strings.Fields(trimmed[len(fence):])
-		if len(info) == 0 || info[0] != "table" {
+		if len(info) == 0 || (info[0] != "table" && info[0] != "kpi") {
 			end := min(j, len(lines)-1)
 			out = append(out, lines[i:end+1]...)
 			i = end
 			continue
 		}
 		if j == len(lines) {
-			return "", fmt.Errorf("a ```table block is never closed")
+			return "", fmt.Errorf("a ```%s block is never closed", info[0])
+		}
+		if info[0] == "kpi" {
+			k, err := s.kpiBlock(strings.TrimPrefix(strings.TrimSpace(trimmed[len(fence):]), "kpi"), strings.Join(lines[i+1:j], "\n"), lang)
+			if err != nil {
+				return "", err
+			}
+			out = append(out, k)
+			i = j
+			continue
 		}
 		t, err := s.Table(strings.Join(lines[i+1:j], "\n"), lang)
 		if err != nil {
