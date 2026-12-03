@@ -369,11 +369,15 @@ func tableColumns(cols []column, fields []string, need func(what, f string) erro
 func tableCells(recs []record, cols []column, dec, lang, shown string) ([][]string, [][]bool, error) {
 	cells := make([][]string, len(recs))
 	numeric := make([][]bool, len(recs))
+	grouped := make([]bool, len(cols))
+	for c, col := range cols {
+		grouped[c] = groupedColumn(columnValues(recs, col.Field), dec)
+	}
 	for r, rec := range recs {
 		cells[r] = make([]string, len(cols))
 		numeric[r] = make([]bool, len(cols))
 		for c, col := range cols {
-			text, num, err := cell(rec, col, dec, lang)
+			text, num, err := cell(rec, col, dec, lang, grouped[c])
 			if err != nil {
 				return nil, nil, fmt.Errorf("%s%s: %w", shown, formatPath([]string{rec.id}), err)
 			}
@@ -453,6 +457,7 @@ func totalRow(recs []record, cols []column, fields []string, dec, lang, shown st
 		}
 		sum := new(big.Rat)
 		scale := 0
+		grouped := groupedColumn(columnValues(recs, col.Field), dec)
 		for _, r := range recs {
 			n, ok := r.cells[col.Field]
 			v := ""
@@ -462,19 +467,31 @@ func totalRow(recs []record, cols []column, fields []string, dec, lang, shown st
 			if !ok || v == "" || deref(n).ShortTag() == "!!null" {
 				return nil, nil, fmt.Errorf("total: %s%s has no %s, so the total would leave it out", shown, formatPath([]string{r.id}), col.Field)
 			}
-			x, isNum := parseNumber(v, dec)
+			if ambiguous(deref(n), dec, grouped) {
+				return nil, nil, fmt.Errorf("total: %s%s.%w", shown, formatPath([]string{r.id}), ambiguousError(col.Field, v))
+			}
+			x, isNum := columnNumber(v, dec, grouped)
 			if !isNum {
 				return nil, nil, fmt.Errorf("total: %s%s.%s is %q, not a number", shown, formatPath([]string{r.id}), col.Field, v)
 			}
 			sum.Add(sum, x)
-			if i := strings.LastIndexAny(v, ".,"); i >= 0 && !strings.ContainsAny(v, "eE") {
+			marks := ".,"
+			if grouped {
+				marks = ","
+			}
+			if i := strings.LastIndexAny(v, marks); i >= 0 && !strings.ContainsAny(v, "eE") {
 				scale = max(scale, len(v)-i-1)
 			}
 		}
 		var text string
-		if col.Decimals != nil {
+		switch {
+		case col.Decimals != nil:
 			text = formatDecimal(sum, *col.Decimals, lang)
-		} else {
+		case grouped && writesGroups(columnValues(recs, col.Field)):
+			// A column that writes 1.333.535 totals the same way; one that
+			// writes only 1200,50 adds no mark it never wrote.
+			text = formatDecimal(sum, scale, lang)
+		default:
 			_, mark := words.Separators(lang)
 			text = strings.Replace(sum.FloatString(scale), ".", mark, 1)
 		}
@@ -509,7 +526,7 @@ func allNumeric(n int, at func(int) bool) bool {
 // cell formats one value: as written, or rounded to the column's decimals in
 // the document's notation, with the unit after a no-break space so that a
 // number and its unit never land on different lines.
-func cell(rec record, col column, dec, lang string) (string, bool, error) {
+func cell(rec record, col column, dec, lang string, grouped bool) (string, bool, error) {
 	n, ok := rec.cells[col.Field]
 	if !ok {
 		return "", false, fmt.Errorf("no field %q (write %s: ~ for an empty cell)", col.Field, col.Field)
@@ -521,9 +538,11 @@ func cell(rec record, col column, dec, lang string) (string, bool, error) {
 	if n.ShortTag() == "!!null" || n.Value == "" {
 		return "", false, nil
 	}
-	num, isNum := parseNumber(n.Value, dec)
+	num, isNum := columnNumber(n.Value, dec, grouped)
 	var text string
 	switch {
+	case col.Decimals != nil && ambiguous(n, dec, grouped):
+		return "", false, ambiguousError(col.Field, n.Value)
 	case col.Decimals != nil && !isNum:
 		return "", false, fmt.Errorf("%s is %q, not a number, and its column rounds to %d decimals", col.Field, n.Value, *col.Decimals)
 	case col.Decimals != nil:
@@ -589,11 +608,15 @@ func sortRecords(recs []record, field string, desc bool, lang string) error {
 	vals := make([]string, len(recs))
 	nums := make([]*big.Rat, len(recs))
 	allNum := true
+	grouped := groupedColumn(columnValues(recs, field), dec)
 	for i, r := range recs {
 		if c, ok := r.cells[field]; ok {
 			vals[i] = deref(c).Value
+			if ambiguous(deref(c), dec, grouped) {
+				return ambiguousError(field, vals[i])
+			}
 		}
-		n, ok := parseNumber(vals[i], dec)
+		n, ok := columnNumber(vals[i], dec, grouped)
 		nums[i] = n
 		allNum = allNum && ok
 	}

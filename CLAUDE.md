@@ -202,8 +202,12 @@ Do not relax one without understanding what it cost.
     mark, since a year or a postcode must read as written; a quoted "1.10"
     is text. A dot that may be a thousands mark — 1 to 3 digits, then exactly
     3 — is left alone: INE's CSVs write 1065 votes as 1.065, and the mark
-    printed 1,065, another number, exit 0. mdlive's internal/data does the
-    same (`DecimalMark`).
+    printed 1,065, another number, exit 0. A total read it as 1.065 too: a
+    column whose cells write a decimal comma or a number with two dots is
+    read with dots as thousands marks (`groupedColumn`), and a spreadsheet
+    cell like 1.065 in a column that does not say stops a total, a rounding
+    or a sort, naming both readings; printed, it stays as written, and in a
+    chart it is text. mdlive's internal/data does the same (`DecimalMark`).
     `\{\{y\}\}` is two literal braces: pandoc dropped the backslashes and
     counted a placeholder mdbrand did not fill, and the build stopped.
     A ```` ```kpi ```` block is mdlive's syntax, key for key and message for
