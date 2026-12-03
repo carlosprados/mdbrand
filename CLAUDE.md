@@ -200,7 +200,10 @@ Do not relax one without understanding what it cost.
     A bare number (unquoted YAML/JSON, any CSV cell) takes `lang`'s decimal
     mark and nothing more — a Spanish page said "24.0 W" — with no thousands
     mark, since a year or a postcode must read as written; a quoted "1.10"
-    is text. mdlive's internal/data does the same (`DecimalMark`).
+    is text. A dot that may be a thousands mark — 1 to 3 digits, then exactly
+    3 — is left alone: INE's CSVs write 1065 votes as 1.065, and the mark
+    printed 1,065, another number, exit 0. mdlive's internal/data does the
+    same (`DecimalMark`).
     `\{\{y\}\}` is two literal braces: pandoc dropped the backslashes and
     counted a placeholder mdbrand did not fill, and the build stopped.
     A ```` ```kpi ```` block is mdlive's syntax, key for key and message for

@@ -484,7 +484,8 @@ What it guards against:
   would open a formula at the `$`. Tag a YAML value `!md` when it is Markdown.
   A bare number takes the document's decimal mark and nothing else: in Spanish
   `24.0` prints `24,0`, while `2025` and `28001` get no thousands mark. Quote
-  it (`"1.10"`) when it is a version, not a number.
+  it (`"1.10"`) when it is a version, not a number. A dot that may be a
+  thousands mark (`1.065`, as INE's exports write 1065) is left as written.
 - **A CSV from a spreadsheet** is read with its separator detected (`;` from a
   Spanish Excel), its BOM stripped, and stopped by line if it is Latin-1 or a
   row has the wrong number of fields — each of which otherwise reads as data.

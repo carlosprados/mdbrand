@@ -32,6 +32,12 @@ func TestDecimalMark(t *testing.T) {
 			t.Errorf("table: missing %q in\n%s", w, tab)
 		}
 	}
+	// A dot that may be a thousands mark is left alone: INE writes 1065 as 1.065.
+	for in, want := range map[string]string{"1.065": "1.065", "-12.500": "-12.500", "0.192": "0,192", "24.0": "24,0", "1065.5": "1065,5", "1.0650": "1,0650"} {
+		if got := DecimalMark(in, "es"); got != want {
+			t.Errorf("DecimalMark(%q) = %q, want %q", in, got, want)
+		}
+	}
 	for _, c := range []struct{ lang, want string }{{"es", "12,5"}, {"en", "12.5"}} {
 		s.Lang = c.lang
 		got, err := s.Fill("{{data.flota[GW-05].carga}}")
