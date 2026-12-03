@@ -358,3 +358,28 @@ standard commands`, len(ms), format, strings.Join(ms, "\n  "))
 	}
 	return nil
 }
+
+var backgroundRe = regexp.MustCompile(`MDBRAND-BACKGROUND (\S+)\t([^\n]*)`)
+
+// backgroundWarnings names each heading that asks for a background: mdlive
+// paints {background-color=…} and {background-image=…} on a slide, and the
+// PDF printed it on the plain ground, exit 0. It warns rather than stops,
+// since one source serves both and the slide still reads.
+func backgroundWarnings(pandocOut string, rep *Report) {
+	var titles []string
+	keys := map[string][]string{}
+	for _, m := range backgroundRe.FindAllStringSubmatch(pandocOut, -1) {
+		t := strings.TrimSpace(m[2])
+		if keys[t] == nil {
+			titles = append(titles, t)
+		}
+		if !slices.Contains(keys[t], m[1]) {
+			keys[t] = append(keys[t], m[1])
+		}
+	}
+	for _, t := range titles {
+		rep.Warnings = append(rep.Warnings, fmt.Sprintf(
+			"%q asks for %s, which the PDF does not paint: it prints on the brand's ground (mdlive paints it)",
+			t, strings.Join(keys[t], ", ")))
+	}
+}

@@ -378,6 +378,15 @@ if command -v soffice >/dev/null; then
 	fi
 fi
 
+echo "testdata/slide-background.md — a background mdlive paints and a PDF cannot"
+out="$("$bin" build "$root/testdata/slide-background.md" -o "$work/slide-background.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+has -F '"Painted" asks for background-color' <<<"$out" && ok "the build names the slide whose background the PDF drops" || bad "a slide's background was dropped in silence"
+has -F '"Plain"' <<<"$out" && bad "a slide without a background was named" || ok "a slide without one is not named"
+
 echo "testdata/keep.md — blocks that do not break across pages"
 out="$("$bin" build "$root/testdata/keep.md" --to pdf,docx -o "$work/keep.pdf" 2>&1)"
 status=$?

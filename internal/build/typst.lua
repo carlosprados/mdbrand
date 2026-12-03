@@ -61,7 +61,17 @@ local function styled(style)
 end
 Strong = styled("bold")
 Emph = styled("italic")
-Header = styled("heading")
+local heading = styled("heading")
+-- A slide's {background-…} that mdlive paints and a PDF cannot: reported
+-- here, before the deck is rebuilt, for the build to warn by title.
+Header = function(el)
+  for k, _ in pairs(el.attributes) do
+    if k:match("^background") then
+      io.stderr:write("MDBRAND-BACKGROUND " .. k .. "\t" .. pandoc.utils.stringify(el):gsub("%s+", " "):sub(1, 50) .. "\n")
+    end
+  end
+  return heading(el)
+end
 
 -- $$ … $$ {#eq:x}: pandoc reads the label as text after the formula.
 function Para(p)

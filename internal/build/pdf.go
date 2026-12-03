@@ -210,6 +210,7 @@ func pdfPandocProblems(m doc.Meta, b *brand.Brand, out string, slides bool, rep 
 	if err := pandocWarnings(out, "PDF", rep); err != nil {
 		return err
 	}
+	backgroundWarnings(out, rep)
 	return accentContrast(b, out, slides, rep)
 }
 

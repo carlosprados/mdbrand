@@ -52,6 +52,17 @@ end
 function Header(el)
   check(el)
   if FORMAT == "latex" or FORMAT == "typst" then heading(el) end
+  -- mdlive (reveal) paints a slide's {background-color=…} or
+  -- {background-image=…}; a PDF has no such thing and dropped it in
+  -- silence. Reported, so the build warns by title. typst.lua reports it
+  -- for Typst, whose decks it rebuilds before this filter runs.
+  if FORMAT == "latex" or FORMAT == "beamer" then
+    for k, _ in pairs(el.attributes) do
+      if k:match("^background") then
+        io.stderr:write("MDBRAND-BACKGROUND " .. k .. "\t" .. pandoc.utils.stringify(el):gsub("%s+", " "):sub(1, 50) .. "\n")
+      end
+    end
+  end
 end
 function Code(el) check(el) end
 
