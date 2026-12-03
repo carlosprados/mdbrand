@@ -35,6 +35,14 @@ latex() { [ "$engine" = latex ]; }
 bad()  { printf '  \033[31mFAIL\033[0m  %s\n' "$1"; failures=$((failures + 1)); }
 
 [ -x "$bin" ] || { echo "no binary at $bin — run just build first"; exit 1; }
+# The reader's configuration never reaches the fixtures: an `engine: typst`
+# in it built the XeLaTeX run with Typst, and every LaTeX check failed. CI has
+# none, so this run is CI's. (XDG_CONFIG_HOME would also hide mise's, which
+# gives vl2svg its node.)
+: >"$work/empty-config.yaml"
+printf '#!/bin/sh\nexec "%s" --config "%s" "$@"\n' "$bin" "$work/empty-config.yaml" >"$work/mdbrand"
+chmod +x "$work/mdbrand"
+bin="$work/mdbrand"
 
 # ---------------------------------------------------------------- the clean one
 echo "testdata/torture.md — must come out clean"
