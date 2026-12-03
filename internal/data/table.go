@@ -455,45 +455,9 @@ func totalRow(recs []record, cols []column, fields []string, dec, lang, shown st
 		if !want[col.Field] {
 			continue
 		}
-		sum := new(big.Rat)
-		scale := 0
-		grouped := groupedColumn(columnValues(recs, col.Field), dec)
-		for _, r := range recs {
-			n, ok := r.cells[col.Field]
-			v := ""
-			if ok {
-				v = strings.TrimSpace(deref(n).Value)
-			}
-			if !ok || v == "" || deref(n).ShortTag() == "!!null" {
-				return nil, nil, fmt.Errorf("total: %s%s has no %s, so the total would leave it out", shown, formatPath([]string{r.id}), col.Field)
-			}
-			if ambiguous(deref(n), dec, grouped) {
-				return nil, nil, fmt.Errorf("total: %s%s.%w", shown, formatPath([]string{r.id}), ambiguousError(col.Field, v))
-			}
-			x, isNum := columnNumber(v, dec, grouped)
-			if !isNum {
-				return nil, nil, fmt.Errorf("total: %s%s.%s is %q, not a number", shown, formatPath([]string{r.id}), col.Field, v)
-			}
-			sum.Add(sum, x)
-			marks := ".,"
-			if grouped {
-				marks = ","
-			}
-			if i := strings.LastIndexAny(v, marks); i >= 0 && !strings.ContainsAny(v, "eE") {
-				scale = max(scale, len(v)-i-1)
-			}
-		}
-		var text string
-		switch {
-		case col.Decimals != nil:
-			text = formatDecimal(sum, *col.Decimals, lang)
-		case grouped && writesGroups(columnValues(recs, col.Field)):
-			// A column that writes 1.333.535 totals the same way; one that
-			// writes only 1200,50 adds no mark it never wrote.
-			text = formatDecimal(sum, scale, lang)
-		default:
-			_, mark := words.Separators(lang)
-			text = strings.Replace(sum.FloatString(scale), ".", mark, 1)
+		text, err := columnTotal(recs, col, dec, lang, shown)
+		if err != nil {
+			return nil, nil, err
 		}
 		if col.Unit != "" {
 			text += "\u00a0" + escapeMarkdown(Value{Text: col.Unit})
@@ -501,6 +465,51 @@ func totalRow(recs []record, cols []column, fields []string, dec, lang, shown st
 		row[c], num[c] = text, true
 	}
 	return row, num, nil
+}
+
+// columnTotal is one column's exact sum, printed: to its decimals, else to as
+// many places as its longest value, grouped only where its cells are.
+func columnTotal(recs []record, col column, dec, lang, shown string) (string, error) {
+	sum := new(big.Rat)
+	scale := 0
+	vals := columnValues(recs, col.Field)
+	grouped := groupedColumn(vals, dec)
+	marks := ".,"
+	if grouped {
+		marks = ","
+	}
+	for _, r := range recs {
+		n, ok := r.cells[col.Field]
+		v := ""
+		if ok {
+			v = strings.TrimSpace(deref(n).Value)
+		}
+		where := shown + formatPath([]string{r.id})
+		if !ok || v == "" || deref(n).ShortTag() == "!!null" {
+			return "", fmt.Errorf("total: %s has no %s, so the total would leave it out", where, col.Field)
+		}
+		if ambiguous(deref(n), dec, grouped) {
+			return "", fmt.Errorf("total: %s.%w", where, ambiguousError(col.Field, v))
+		}
+		x, isNum := columnNumber(v, dec, grouped)
+		if !isNum {
+			return "", fmt.Errorf("total: %s.%s is %q, not a number", where, col.Field, v)
+		}
+		sum.Add(sum, x)
+		if i := strings.LastIndexAny(v, marks); i >= 0 && !strings.ContainsAny(v, "eE") {
+			scale = max(scale, len(v)-i-1)
+		}
+	}
+	switch {
+	case col.Decimals != nil:
+		return formatDecimal(sum, *col.Decimals, lang), nil
+	case grouped && writesGroups(vals):
+		// A column that writes 1.333.535 totals the same way; one that
+		// writes only 1200,50 adds no mark it never wrote.
+		return formatDecimal(sum, scale, lang), nil
+	}
+	_, mark := words.Separators(lang)
+	return strings.Replace(sum.FloatString(scale), ".", mark, 1), nil
 }
 
 func column0(cells [][]string) []string {

@@ -35,6 +35,14 @@ latex() { [ "$engine" = latex ]; }
 bad()  { printf '  \033[31mFAIL\033[0m  %s\n' "$1"; failures=$((failures + 1)); }
 
 [ -x "$bin" ] || { echo "no binary at $bin — run just build first"; exit 1; }
+# The reader's configuration never reaches the fixtures: an `engine: typst`
+# in it built the XeLaTeX run with Typst, and every LaTeX check failed. CI has
+# none, so this run is CI's. (XDG_CONFIG_HOME would also hide mise's, which
+# gives vl2svg its node.)
+: >"$work/empty-config.yaml"
+printf '#!/bin/sh\nexec "%s" --config "%s" "$@"\n' "$bin" "$work/empty-config.yaml" >"$work/mdbrand"
+chmod +x "$work/mdbrand"
+bin="$work/mdbrand"
 
 # ---------------------------------------------------------------- the clean one
 echo "testdata/torture.md — must come out clean"
@@ -377,6 +385,15 @@ if command -v soffice >/dev/null; then
 		bad "LibreOffice did not read the kpi deck"
 	fi
 fi
+
+echo "testdata/slide-background.md — a background mdlive paints and a PDF cannot"
+out="$("$bin" build "$root/testdata/slide-background.md" -o "$work/slide-background.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+has -F '"Painted" asks for background-color' <<<"$out" && ok "the build names the slide whose background the PDF drops" || bad "a slide's background was dropped in silence"
+has -F '"Plain"' <<<"$out" && bad "a slide without a background was named" || ok "a slide without one is not named"
 
 echo "testdata/keep.md — blocks that do not break across pages"
 out="$("$bin" build "$root/testdata/keep.md" --to pdf,docx -o "$work/keep.pdf" 2>&1)"

@@ -398,6 +398,10 @@ and figures. Start from `mdbrand example charla`.
 - `. . .` on a line of its own pauses; `::: incremental` around a list reveals
   it point by point. A slide with pauses is one slide: one number, judged by
   its fullest step.
+- A deck shared with mdlive may carry reveal's syntax: `.fragment` prints as
+  plain text and `code-line-numbers` is ignored, while `{background-color=…}` or
+  `{background-image=…}` on a `##` warns by slide title, since the PDF does not
+  paint it.
 - `::: notes` holds what to say; it never prints on a slide. With `notes` in
   `formats` (`formats: [pdf, notes]`, or `--to pdf,notes`) the build also writes
   `<name>-notes.pdf` (`talk.md` → `talk-notes.pdf`): every slide at half size
