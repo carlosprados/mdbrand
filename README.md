@@ -486,6 +486,9 @@ What it guards against:
   `24.0` prints `24,0`, while `2025` and `28001` get no thousands mark. Quote
   it (`"1.10"`) when it is a version, not a number. A dot that may be a
   thousands mark (`1.065`, as INE's exports write 1065) is left as written.
+  A CSV column that writes `1.333.535` or `1,90` is read with its dots as
+  thousands marks, so its total is right; a `1.065` in a column that does not
+  say stops a total, a `decimals:` or a sort, asking for `1065` or `1,065`.
 - **A CSV from a spreadsheet** is read with its separator detected (`;` from a
   Spanish Excel), its BOM stripped, and stopped by line if it is Latin-1 or a
   row has the wrong number of fields — each of which otherwise reads as data.

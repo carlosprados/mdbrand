@@ -195,7 +195,7 @@ prose, captions or front matter (quote that scalar):
 Values print literally, Markdown characters included; tag a YAML value `!md`
 to have it read as Markdown. A bare number takes the document's decimal mark
 (`24.0` → `24,0` in Spanish, no thousands mark: `2025` stays); quote a
-version (`"1.10"`) to keep its point; `1.065` (a thousands dot, as INE writes) is left as written. A wrong key stops the build listing the real ones.
+version (`"1.10"`) to keep its point; `1.065` (a thousands dot, as INE writes) is left as written. A CSV column with `1.333.535` or `1,90` in it reads its dots as thousands; a `1.065` in a column that does not say stops a total, `decimals:` or a sort — write `1065` or `1,065`. A wrong key stops the build listing the real ones.
 Name anchor-only entries with a leading `_` (`_base: &base {…}`). Run
 `mdbrand data doc.md` before writing placeholders instead of opening the files.
 Another project's data goes in as a named root, `data: [data, {tao: ../tao/data}]`:

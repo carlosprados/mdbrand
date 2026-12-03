@@ -46,10 +46,24 @@ func typedRecords(n *yaml.Node, shown, lang string) ([]map[string]any, error) {
 	}
 	_, dec := words.Separators(lang)
 	out := make([]map[string]any, len(recs))
+	grouped := map[string]bool{}
+	for _, r := range recs {
+		for field := range r.cells {
+			if _, done := grouped[field]; !done {
+				grouped[field] = groupedColumn(columnValues(recs, field), dec)
+			}
+		}
+	}
 	for i, r := range recs {
 		row := map[string]any{}
 		for field, c := range r.cells {
-			row[field] = typed(deref(c), dec)
+			// An ambiguous cell stays text, so a chart that plots its column
+			// stops on numbers mixed with text rather than draw 1.065 as one.
+			if ambiguous(deref(c), dec, grouped[field]) {
+				row[field] = deref(c).Value
+				continue
+			}
+			row[field] = typed(deref(c), dec, grouped[field])
 		}
 		out[i] = row
 	}
@@ -59,7 +73,7 @@ func typedRecords(n *yaml.Node, shown, lang string) ([]map[string]any, error) {
 // typed turns a scalar into the JSON value a chart needs. A number becomes a
 // number whatever file it came from — YAML tags it, CSV does not — and
 // anything that is not a scalar is left out of a chart's reach as null.
-func typed(n *yaml.Node, dec string) any {
+func typed(n *yaml.Node, dec string, grouped bool) any {
 	if n.Kind != yaml.ScalarNode {
 		return nil
 	}
@@ -69,7 +83,7 @@ func typed(n *yaml.Node, dec string) any {
 	case "!!bool":
 		return strings.EqualFold(n.Value, "true")
 	}
-	if r, ok := parseNumber(n.Value, dec); ok {
+	if r, ok := columnNumber(n.Value, dec, grouped); ok {
 		f, _ := r.Float64()
 		return f
 	}
