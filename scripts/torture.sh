@@ -364,6 +364,19 @@ if [ $status -eq 0 ]; then
 	xml="$(unzip -p "$work/kpi.docx" word/document.xml)"
 	grep -qF "▲" <<<"$xml" && grep -qF "1.250.000" <<<"$xml" && ok "the .docx has the boxes as a table" || bad "the .docx lacks the boxes"
 fi
+# pandoc's pptx writer moved the caption after the cards' table to a slide of
+# its own, untitled, exit 0: the caption is the table's, so it stays.
+if command -v soffice >/dev/null; then
+	out="$("$bin" build "$root/testdata/kpi-deck.md" --to pptx -o "$work/kpi-deck.pptx" 2>&1)" || bad "the kpi deck does not build as a .pptx"
+	(cd "$work" && timeout 120 soffice --headless --convert-to pdf --outdir "$work/lo-kpi" kpi-deck.pptx >/dev/null 2>&1)
+	if [ -f "$work/lo-kpi/kpi-deck.pdf" ]; then
+		[ "$(pdfinfo "$work/lo-kpi/kpi-deck.pdf" | awk '/^Pages/ {print $2}')" = 2 ] &&
+			pdftotext -f 2 -l 2 "$work/lo-kpi/kpi-deck.pdf" - | has -F "A 30 de noviembre" &&
+			ok "the .pptx keeps the cards' caption on their slide" || bad "the .pptx moved the cards' caption to a slide of its own"
+	else
+		bad "LibreOffice did not read the kpi deck"
+	fi
+fi
 
 echo "testdata/keep.md — blocks that do not break across pages"
 out="$("$bin" build "$root/testdata/keep.md" --to pdf,docx -o "$work/keep.pdf" 2>&1)"
