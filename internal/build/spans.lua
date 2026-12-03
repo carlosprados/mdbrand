@@ -491,6 +491,12 @@ local function kpis(el)
   for i = 1, per do
     aligns[i], widths[i] = pandoc.AlignLeft, 0
   end
+  -- pandoc's pptx writer moves a paragraph after a table to a new, untitled
+  -- slide; a table's own caption stays on the slide with it.
+  if caption and FORMAT == "pptx" then
+    out:insert(pandoc.utils.from_simple_table(pandoc.SimpleTable({ pandoc.Emph(caption) }, aligns, widths, {}, rows)))
+    return out
+  end
   out:insert(pandoc.utils.from_simple_table(pandoc.SimpleTable({}, aligns, widths, {}, rows)))
   if caption then
     out:insert(pandoc.Para({ pandoc.Emph(caption) }))
