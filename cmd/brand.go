@@ -5,6 +5,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/carlosprados/mdbrand/internal/brand"
 	"github.com/carlosprados/mdbrand/internal/imgsize"
@@ -105,7 +106,8 @@ version of mdbrand reads (a typo, named with the nearest real key), a
 requires: newer than this binary, and a deck's cover ground that its type or
 an SVG logo's fills cannot be read against.
 
-With no arguments, validates every installed bundle.`,
+With no arguments, validates every installed bundle. An argument with a slash
+is a bundle's directory, wherever it is: mdbrand brand validate ./acme`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			dir, err := needBrandsDir()
 			if err != nil {
@@ -121,7 +123,13 @@ With no arguments, validates every installed bundle.`,
 			out := cmd.OutOrStdout()
 			bad := 0
 			for _, n := range names {
-				b, err := brand.Load(dir, n)
+				// A path names the bundle's own directory: joined onto the
+				// brands directory, an absolute one led nowhere.
+				d, name := dir, n
+				if filepath.IsAbs(n) || strings.ContainsRune(n, filepath.Separator) || strings.HasPrefix(n, ".") {
+					d, name = filepath.Dir(filepath.Clean(n)), filepath.Base(filepath.Clean(n))
+				}
+				b, err := brand.Load(d, name)
 				if err != nil {
 					bad++
 					fmt.Fprintf(out, "%s: %v\n", n, err)
