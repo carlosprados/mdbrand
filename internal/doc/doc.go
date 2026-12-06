@@ -161,6 +161,9 @@ type Options struct {
 	// Formats are the outputs to write: pdf, docx, or both. `to:` would have
 	// been pandoc's word for it, and it is the letter's recipient here.
 	Formats StringList `yaml:"formats"`
+	// Forbid is what this document must not name, as written: a word, or
+	// {pattern: re}. Compiled and checked by the build (internal/forbid).
+	Forbid any `yaml:"forbid"`
 
 	// letter style
 	To        []string `yaml:"to"`

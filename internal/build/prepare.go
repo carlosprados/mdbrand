@@ -251,7 +251,8 @@ func (p *prepared) fill(inputs *[]string) error {
 		p.results = append(p.results, res)
 	}
 	p.body, p.figs = body, figs
-	return nil
+	// Last, once every file is known, a chart's data read through a name too.
+	return p.guard(append(slices.Clone(*inputs), p.refs()...))
 }
 
 // resourcePath is pandoc's --resource-path value. pandoc splits it on the

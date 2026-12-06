@@ -3,6 +3,7 @@ mdbrand.confidential
 mdbrand.cover
 mdbrand.data
 mdbrand.engine
+mdbrand.forbid
 mdbrand.formats
 mdbrand.greeting
 mdbrand.pdf_standard

@@ -57,7 +57,11 @@ type Options struct {
 	DefaultFormats []string
 	WorkDir        string // when set, the work directory is kept for inspection
 	AllowHoles     bool   // proceed even if the font lacks glyphs the text uses
-	Log            func(string, ...any)
+	// Forbid is configuration's list for every document; ForbidBrand its
+	// lists by bundle name (a product not to be named in a client's document).
+	Forbid      any
+	ForbidBrand any
+	Log         func(string, ...any)
 }
 
 // Report is what the build produced.
