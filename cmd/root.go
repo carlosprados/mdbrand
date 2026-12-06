@@ -138,7 +138,7 @@ func initConfig() {
 var configErr error
 
 // configKeys are the settings a config file may hold.
-var configKeys = []string{"brands_dir", "brand", "style", "engine", "wordcount", "formats"}
+var configKeys = []string{"brands_dir", "brand", "style", "engine", "wordcount", "formats", "forbid", "forbid_brand"}
 
 // readConfig reads the config file. Absent from its default place is the
 // normal case. Anything else stops: a file that does not parse, a --config
@@ -289,6 +289,12 @@ wordcount: ib
 # What a build writes when neither --to nor the front matter says: pdf, docx,
 # notes (a deck's speaker notes), or several.
 formats: [pdf]
+
+# What no document may name (a word, whole and ignoring case, or
+# {pattern: <Go regexp>}), and what the documents of one bundle may not.
+# forbid: [Globex]
+# forbid_brand:
+#   acme: [Initech]
 `, defaultBrandsDir())
 			if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
 				return err

@@ -221,6 +221,13 @@ code over 45 columns, a table wider than the column, MathML formulas (Adobe's
 engine shows them as text). Not opened on a device here: open the result on
 yours.
 
+A document that names what it must not stops the build, naming the file,
+line and rule: forbid: in the config file (every document), forbid_brand.<bundle>
+(documents built with that bundle) and mdbrand.forbid in the front matter. A
+word matches whole and ignoring case; {pattern: re} is a Go regular expression.
+The body, the front matter and every file the document reads are checked; the
+bundle's files and a .bib or .csl are not.
+
 --watch keeps mdbrand running and rebuilds whenever a file the build read
 changes: the document, its linked figures and pictures, the bibliography and
 CSL, the bundle's brand.yaml and logos. The set is taken from each build, so a
@@ -242,6 +249,8 @@ file. Ctrl-C stops it.
 			o.DefaultEngine = viper.GetString("engine")
 			o.DefaultWordCount = viper.GetString("wordcount")
 			o.DefaultFormats = viper.GetStringSlice("formats")
+			o.Forbid = viper.Get("forbid")
+			o.ForbidBrand = viper.Get("forbid_brand")
 			if !quiet {
 				o.Log = func(f string, a ...any) { fmt.Fprintf(cmd.ErrOrStderr(), f+"\n", a...) }
 			}

@@ -117,6 +117,7 @@ mdbrand:
   formats: [pdf, docx]            # pdf (default) | docx | notes | pptx | epub, in any combination
   wordcount: all                  # or {base: ib, include: [tables]}; default ib
   data: [precios/, extra.yaml, {tao: ../tao/data}]  # where {{data…}} reads; default data/ beside the document; a named root is data.tao.…
+  forbid: [Globex, {pattern: '\bPROJ-\d+\b'}]     # what this document must not name. See *Hard rules*
   # letter only: to: [lines], place:, greeting:, signature: | (one line per line)
 ---
 ```
@@ -547,6 +548,25 @@ converts to a blank page, a display font whose path moved, colours that are not
   applied: mdbrand owns the preamble, and pandoc would drop them in silence.
   Anything a document needs there belongs in the bundle. The rest of the front
   matter reaches pandoc untouched.
+- **A document that names what it must not fails the build**, naming the file,
+  line and rule. Nothing is listed by default; each source lists its own. A
+  word matches whole and ignoring case, `{pattern: …}` is a Go regular
+  expression. Three lists add up:
+
+  ```yaml
+  # ~/.config/mdbrand/config.yaml
+  forbid: [Globex]                 # every document
+  forbid_brand:
+    acme: [Initech, ProductoX]     # documents built with the acme bundle
+  # front matter
+  mdbrand:
+    forbid: [{pattern: '\bPROJ-\d+\b'}]
+  ```
+
+  It reads the body, the front matter's values and every file the document
+  reads (data, figures); not the bundle's files, nor a `.bib`/`.csl`, which
+  print only what is cited. mdlive stops on the same `mdbrand.forbid`. Fix: take
+  the word out — a client's data reproduced for a demo is renamed.
 - **XeLaTeX only**, and mdbrand runs it: never call pandoc's PDF engine or d2's
   own PDF export by hand.
 
