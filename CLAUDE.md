@@ -570,8 +570,12 @@ Do not relax one without understanding what it cost.
     The Go template writes a pandoc template, where `$` opens a variable: a
     title holding "$100" stopped the build in pandoc's parser. Every `$` in
     the template's data is doubled.
+    Typst numbered every display formula, where XeLaTeX numbers only a
+    labelled `{#eq:x}`: an IB essay's own "\qquad (11)" printed beside
+    Typst's (11), and its unnumbered formulas took numbers its text never
+    cited, exit 0. Only a labelled equation is numbered.
     → `testdata/fontsize.md`, `traps/typst-latex-var.md`, `testdata/literal-chars.md`,
-    `traps/table-cell-over.md`, `testdata/table-header.md`.
+    `traps/table-cell-over.md`, `testdata/table-header.md`, `testdata/equations.md`.
     → `internal/build/typst_fonts_test.go`, and `MDBRAND_ENGINE=typst just
     torture`, which CI's document-typst job runs with its own pandoc. A
     check that reads XeLaTeX's .tex or log is skipped there, saying so; a

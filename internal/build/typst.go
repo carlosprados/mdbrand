@@ -746,7 +746,7 @@ const typstTemplateSrc = `#let brand-primary = rgb("#[[.Primary]]")
 #show figure.caption: set text(size: 0.9 * body-size)
 // A table: see typstTable in typst_tables.go.
 ` + typstTable + `#set math.equation(numbering: "(1)")
-$if(section-numbering)$
+` + typstEquations + `$if(section-numbering)$
 // "3." and "4.1." as XeLaTeX numbers them, while @sec prints the bare 3.
 #set heading(numbering: "1.1.")
 #show ref: it => {
@@ -1184,7 +1184,7 @@ const typstThesisSrc = `// pandoc writes a --- between paragraphs as #horizontal
 #set figure(numbering: n => chapter-at(here()) + "." + str(n))
 #set figure.caption(separator: [: ])
 #set math.equation(numbering: n => "(" + chapter-at(here()) + "." + str(n) + ")")
-// A reference to an equation reads "ecuación 1.1", as pandoc-crossref wrote
+` + typstEquations + `// A reference to an equation reads "ecuación 1.1", as pandoc-crossref wrote
 // it, not the "(1.1)" beside the formula.
 #show ref: it => {
   let el = it.element
@@ -1302,3 +1302,14 @@ const typstThesisSrc = `// pandoc writes a --- between paragraphs as #horizontal
 
 $body$
 ` + typstCellReport
+
+// typstEquations numbers only a labelled equation, $$ … $$ {#eq:x}, as
+// XeLaTeX does: numbering set for every equation printed (1) to (33) beside
+// an IB essay's own "\qquad (11)", every hand number twice, exit 0. An
+// unlabelled one is set again without a number, and the step it took undone.
+const typstEquations = `#show math.equation.where(block: true): it => {
+  if it.numbering == none or it.has("label") { return it }
+  counter(math.equation).update(v => v - 1)
+  math.equation(it.body, block: true, numbering: none, alt: it.alt)
+}
+`
