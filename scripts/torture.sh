@@ -615,6 +615,22 @@ if [ $status -eq 0 ]; then
 		bad "the braces or the dollar are not in the PDF as written"
 fi
 
+# equations: Typst numbered every display formula, (1) to (33) beside an IB
+# essay's own "\qquad (11)", every hand number twice, exit 0. Only a labelled
+# equation is numbered, on both engines.
+echo
+echo "testdata/equations.md — an unlabelled formula takes no number"
+out="$("$bin" build "$root/testdata/equations.md" -o "$work/equations.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+if [ $status -eq 0 ]; then
+	nums="$(pdftotext "$work/equations.pdf" - | grep -o '([0-9]\{1,3\})' | tr '\n' ' ')"
+	[ "$nums" = "(13) " ] && ok "the hand number prints once, and nothing else is numbered" ||
+		bad "equation numbers are '$nums', want '(13) '"
+fi
+
 # headings: a heading whose first paragraph is one line long sat at the foot
 # of a page with that line, the rest overleaf. Each must share its page with
 # the start of its second paragraph.
