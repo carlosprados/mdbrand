@@ -64,6 +64,10 @@ same traps. They are now the tool's behaviour, not something to remember:
 | A table row taller than a page: 433 words of a 1,200-word cell printed, the rest and the next row gone, exit 0 | The build stops naming the page; a row cannot break, so the text goes into more rows or the body |
 | A dark-themed diagram landing on white paper because the SVG asked the reader's OS | Both d2 themes pinned light; no dark-mode rules injected into Vega output |
 | A slide with more on it than fits: beamer sets the rest over the footer or off the page, and exits 0 | `style: slides` reads the log and stops, naming each slide by its title and how many millimetres too tall it is |
+| A heading or a table's caption alone at the foot of a page, its text overleaf | The PDF is read back on both engines; the heading moves to the next page, or the build stops naming it |
+| `See @fig:a.` printed as written in a .docx, or `{#eq:x}` beside its formula, exit 0 | Figures, tables, equations and sections numbered in every output; a reference to nothing, a labelled figure without a caption, or an equation label in a deck stops the build by its line |
+| Typst borrows a system face for a missing glyph, prints a face without italic upright, runs code off the margin — silently | Typst sees only the bundle's faces, and the PDF is read back: faces, text layer, headings, measure |
+| A client's name left in a document that must not carry it | `forbid: [Globex]` stops the build naming the file and line the word is on |
 
 A build that would hand over a defective PDF stops instead, and says what to
 change:
