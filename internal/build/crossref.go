@@ -116,8 +116,25 @@ func uncaptionedFigures(figs []*doc.Fig, body, path string, first int) error {
 		if !f.Fenced {
 			fix = "a caption between its brackets, ![Caption](…)"
 		}
-		return fmt.Errorf(`%s: figure #%s has no caption, and only a captioned
-figure is numbered, so a reference to it leads nowhere. Give it %s`, where, f.ID, fix)
+		return uncaptioned(where, f.ID, fix)
+	}
+	// A picture mdbrand does not render (PNG, JPEG, PDF) goes to pandoc as
+	// written and is not among figs.
+	spans := mdtext.Protected(body)
+	for _, m := range bareFigRe.FindAllStringSubmatchIndex(body, -1) {
+		if mdtext.Inside(spans, m[0]) {
+			continue
+		}
+		where := fmt.Sprintf("%s line %d", path, first+strings.Count(body[:m[0]], "\n"))
+		return uncaptioned(where, body[m[2]:m[3]], "a caption between its brackets, ![Caption](…)")
 	}
 	return nil
+}
+
+// bareFigRe is a picture with empty brackets that carries a figure label.
+var bareFigRe = regexp.MustCompile(`!\[\s*\]\([^)\n]*\)\{[^}\n]*#(fig:[^\s}]+)`)
+
+func uncaptioned(where, id, fix string) error {
+	return fmt.Errorf(`%s: figure #%s has no caption, and only a captioned
+figure is numbered, so a reference to it leads nowhere. Give it %s`, where, id, fix)
 }

@@ -534,7 +534,7 @@ Do not relax one without understanding what it cost.
     naming the reference as leading nowhere; it stops naming the figure.
     → `internal/build/thesis_test.go`, `internal/brand/thesis_test.go`,
     `testdata/thesis.md`, `traps/thesis-*.md`, `testdata/crossref.md`,
-    `traps/crossref-missing.md`, `traps/slide-eq-label.md`, `traps/crossref-no-caption.md`.
+    `traps/crossref-missing.md`, `traps/slide-eq-label.md`, `traps/crossref-no-caption.md`, `traps/crossref-picture-no-caption.md`.
 
 28. **Typst is a second engine, chosen per document, and held to the
     first's checks.** `engine: typst` (flag > front matter > configuration,
