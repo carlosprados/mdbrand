@@ -1,10 +1,12 @@
 package build
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strings"
 
 	"github.com/carlosprados/mdbrand/internal/doc"
 	"github.com/carlosprados/mdbrand/internal/mdtext"
@@ -55,9 +57,39 @@ func (p *prepared) fillLabelled(inputs *[]string, formats []string) error {
 	if err := p.fill(inputs); err != nil {
 		return err
 	}
+	if err := unnumberedLabels(p.style, p.d.Body, p.d.Path, p.d.BodyLine); err != nil {
+		return err
+	}
 	p.xref = p.style == tex.Thesis || labelsCrossref(p.style, p.body, p.figs)
 	if p.xref && p.style != tex.Thesis && takesCrossref(formats, p.engine) {
 		return crossrefReady()
+	}
+	return nil
+}
+
+// eqLabelRe is an equation's label, which pandoc reads as text after the
+// formula unless pandoc-crossref takes it.
+var eqLabelRe = regexp.MustCompile(`\{#eq:[^}\s]*\}`)
+
+// unnumberedLabels stops a deck or a letter that labels an equation. They
+// number nothing, and the label printed beside the formula — "{#eq:energy}"
+// on a slide, in a letter and in the .pptx, exit 0 — or, under Typst,
+// vanished. A label on a figure, table or heading is an attribute pandoc
+// keeps out of sight, so it passes.
+func unnumberedLabels(style, body, path string, first int) error {
+	if style != tex.Slides && style != "letter" {
+		return nil
+	}
+	spans := mdtext.Protected(body)
+	for _, m := range eqLabelRe.FindAllStringIndex(body, -1) {
+		if mdtext.Inside(spans, m[0]) {
+			continue
+		}
+		line := first + strings.Count(body[:m[0]], "\n")
+		return fmt.Errorf(`%s line %d: %s labels an equation, and a %s numbers none: it
+would print beside the formula as written. Take the label out and write the
+formula's reference out ("the energy equation"), or build it as a report or note`,
+			path, line, body[m[0]:m[1]], map[string]string{tex.Slides: "deck", "letter": "letter"}[style])
 	}
 	return nil
 }

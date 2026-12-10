@@ -274,7 +274,7 @@ and the .epub, on either engine. Only a labelled equation is numbered: a
 hand-written `\qquad (3)` stays as written. pandoc-crossref does the
 numbering (`mdbrand doctor`); Typst's PDF needs none. A reference to a label
 nothing carries stops the build. A deck or a letter does not number: write
-"Figure 3".
+"Figure 3", and leave equations unlabelled — a `{#eq:x}` there stops the build.
 
 ## Diagrams and charts
 
