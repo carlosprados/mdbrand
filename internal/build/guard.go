@@ -52,10 +52,9 @@ func (p *prepared) guard(files []string) error {
 	if err != nil || len(rules) == 0 {
 		return err
 	}
-	first := 1
-	if p.d.FrontMatter != "" {
-		first = strings.Count(p.d.FrontMatter, "\n") + 3 // the two fences
-	}
+	// Counted from the front matter as it is now, the line was one short:
+	// "Globex" on line 9 was reported on line 8.
+	first := max(p.d.BodyLine, 1)
 	hits := forbid.Lines(rules, p.d.Body, p.d.Path, first)
 	var meta map[string]any
 	if yaml.Unmarshal([]byte(p.d.FrontMatter), &meta) == nil {

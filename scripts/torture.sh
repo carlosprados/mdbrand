@@ -1323,6 +1323,7 @@ traps=(
 	"missing-data.md|fail|data that is not there"
 	"unknown-data-key.md|fail|the ones that exist are m5.large, m5.xlarge"
 	"table-typo.md|fail|has no field \"famila\"; the fields are"
+	"forbid-line.md|fail|forbid-line.md line 9 names \"Globex\""
 	"chart-mixed-data.md|fail|coste: 1 number(s) and \"1250,5\", \"1875,25\""
 	"chart-url-mixed.md|fail|data \"../data/sedes.csv\" mixes numbers and text"
 	"unknown-placeholder.md|fail|the ones that exist are {{words}}"
