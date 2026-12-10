@@ -86,6 +86,13 @@ slides:                        # optional; only style slides reads it — see Sl
   foreground: "F2EDF5"
   art: waves.svg
 
+thesis:                        # optional; only style thesis reads it — see
+  university: Universidad Politécnica de Madrid    # thesis.md
+  centre: Escuela Técnica Superior de Ingenieros de Telecomunicación
+
+pdf_standard: [a-2b, ua-1]     # optional; Typst only, unless a document names
+                               # its own — see page.md#pdfa-and-pdfua
+
 footer: ""                     # optional line under the cover rule
 ```
 
