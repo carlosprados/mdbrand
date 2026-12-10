@@ -283,7 +283,7 @@ func renderTypst(p *prepared, out string, inputs *[]string) error {
 	if err != nil {
 		return err
 	}
-	if err := pdfPandocProblems(d.Meta, b, pandocOut, deck, rep); err != nil {
+	if err := pdfPandocProblems(d.Meta, b, pandocOut, deck, p.xref, rep); err != nil {
 		return err
 	}
 	if err := typstFallbackStyles(faces, b, pandocOut); err != nil {

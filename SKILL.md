@@ -1,6 +1,6 @@
 ---
 name: mdbrand
-description: Generate branded documents from Markdown with one command — A4 PDF reports, internal notes and letters with the client's logo on the cover and header; 16:9 slide decks for technical talks with printable speaker notes; the same document as a branded .docx for Word or Google Docs, a deck as .pptx, or an .epub for an e-reader. D2 diagrams and Vega-Lite charts are rendered and sized legibly, tables and charts read YAML/JSON/CSV data files, citations resolve from a .bib, {{words}} counts to an essay's limit, and every trap that would print a defective PDF stops the build naming the fix. Ships worked examples to start from (mdbrand example). Use INSTEAD of hand-rolling pandoc/XeLaTeX invocations, LaTeX preambles, reference.docx files or diagram renders. Load when asked for a PDF, Word/.docx, Google Docs, PowerPoint or e-reader/.epub version, report, propuesta, oferta, informe, nota interna, memo, carta, ensayo, monografía, presentación, charla, slides or deck from Markdown; when a document needs a cover, letterhead or logo; when a diagram, chart or data table must go into a PDF; or when a pandoc PDF build misbehaves (missing characters, illegible or page-eating figures, blank logo).
+description: Generate branded documents from Markdown with one command — A4 PDF reports, internal notes and letters with the client's logo on the cover and header; 16:9 slide decks for technical talks with printable speaker notes; the same document as a branded .docx for Word or Google Docs, a deck as .pptx, or an .epub for an e-reader. D2 diagrams and Vega-Lite charts are rendered and sized legibly, tables and charts read YAML/JSON/CSV data files, citations resolve from a .bib, figures, tables and equations are numbered and cross-referenced, key figures print as KPI cards, {{words}} counts to an essay's limit, a UPM doctoral thesis (tesis doctoral) gets its fixed pages and summaries, Typst can typeset instead of XeLaTeX (no TeX Live; PDF/A and PDF/UA), a forbid list stops a document that names what it must not, and every trap that would print a defective PDF stops the build naming the fix. Ships worked examples to start from (mdbrand example). Use INSTEAD of hand-rolling pandoc/XeLaTeX invocations, LaTeX preambles, reference.docx files or diagram renders. Load when asked for a PDF, Word/.docx, Google Docs, PowerPoint or e-reader/.epub version, report, propuesta, oferta, informe, nota interna, memo, carta, ensayo, monografía, presentación, charla, slides or deck from Markdown; when a document needs a cover, letterhead or logo; when a diagram, chart or data table must go into a PDF; or when a pandoc PDF build misbehaves (missing characters, illegible or page-eating figures, blank logo).
 ---
 
 # mdbrand — branded documents from Markdown
@@ -54,7 +54,7 @@ a build that would print a defective document fails naming the fix.
 | A report, proposal or offer for a client | `informe` | `report`: cover with reference and confidential label, table of contents, diagram, chart, table, code |
 | An internal note or memo; a Word or Google Docs version | `nota` | `note`, `formats: [pdf, docx]`: title block, header from page 1, a status column in named colours |
 | A formal letter | `carta` | `letter`: letterhead, recipient lines, place and date, subject, greeting, signature |
-| Numbers kept in a spreadsheet, YAML or JSON | `datos` | `{{data…}}` values, ```` ```table ```` blocks, a CSV linked whole, a chart reading the same data |
+| Numbers kept in a spreadsheet, YAML or JSON; key figures | `datos` | `{{data…}}` values, ```` ```table ```` blocks, ```` ```kpi ```` cards, a CSV linked whole, a chart reading the same data |
 | An essay with a word limit; anything with citations | `ensayo` | `{{words}}` on the cover, `{.nocount}`, `bibliography:` and `[@key, p. 12]` |
 | Slides for a talk; speaker notes | `charla` | `slides`, `formats: [pdf, notes]`: sections, figures for the frame, columns, pauses, notes |
 | A UPM doctoral thesis | `tesis` | `thesis`: fixed pages, front parts, chapters and appendix in files, `[@fig:x]` cross-references, `--to pdf,docx` |
@@ -72,7 +72,7 @@ mdbrand data doc.md               # every {{data…}} name the document can use
 mdbrand diagrams doc.md           # figure sizes and label point size, without a build
 mdbrand audit doc.pdf             # check a PDF mdbrand did NOT build (a mandated LaTeX template)
 mdbrand doctor                    # the toolchain, and the install command for what's missing
-mdbrand brand list|show|validate|new
+mdbrand brand list|show|validate|new|path   # validate takes a name, or a bundle's ./dir
 ```
 
 When a university or a journal mandates its own LaTeX template, mdbrand does
@@ -139,8 +139,8 @@ Under 45 mm of room the build stops — shorten the title or subtitle. The
 - `slides` — a 16:9 beamer deck. See *Slides*.
 - `thesis` — a UPM doctoral thesis: the template's three fixed pages, roman
   then arabic numbers, lists, lettered appendices, a Resumen and an Abstract
-  checked against the UPM's 4000 characters of plain text. See *A doctoral thesis*
-  in the README. Chapters in files of their own (`mdbrand.thesis.chapters:
+  checked against the UPM's 4000 characters of plain text. See `manual/thesis.md`
+  in the repository. Chapters in files of their own (`mdbrand.thesis.chapters:
   capitulos`), one `#` each. Start from `mdbrand example tesis`; without a
   bundle, `mdbrand.thesis.university` and `centre` name the school. Cross-references via pandoc-crossref (required,
   built for the running pandoc — except for the PDF under `engine: typst`,
@@ -264,8 +264,17 @@ the list lands where the document puts `::: {#refs}` (under a `# Referencias
 against the document. A missing `.bib` or a key with no entry stops the build:
 pandoc alone exits 0 and prints `(key?)` in the middle of a sentence. Entries
 may instead sit in the front matter under `references:`. A `[@key]` with
-neither stops the build too — and `[@fig:x]` is not a cross-reference here:
-mdbrand does not number figures, so write "Figure 3".
+neither stops the build too.
+
+`[@fig:x]` is a cross-reference, not a citation. In a report, note or thesis,
+label a figure `![…](x.d2){#fig:x}` (a fenced one: ```` ```d2 #fig:x caption="…" ````),
+a table `: Caption {#tbl:x}` under it, an equation `$$…$$ {#eq:x}`, a numbered
+heading `{#sec:x}`; `[@fig:x]` then prints "figure 1" in the PDF, the .docx
+and the .epub, on either engine. Only a labelled equation is numbered: a
+hand-written `\qquad (3)` stays as written. pandoc-crossref does the
+numbering (`mdbrand doctor`); Typst's PDF needs none. A reference to a label
+nothing carries stops the build. A deck or a letter does not number: write
+"Figure 3".
 
 ## Diagrams and charts
 
@@ -479,13 +488,16 @@ size. Offer it when the owner wants to read a document, not print it.
 `engine: typst` (or `--engine typst`) typesets the PDF and a deck's speaker
 notes with [Typst](https://typst.app) instead of XeLaTeX: every style, the same
 bundle, figures, data and checks — a defect still stops the build by name — in
-about half the time, with no TeX Live on the machine. XeLaTeX is the default
-and stays so; choose Typst per document. What changes for the author:
+about half the time, with no TeX Live on the machine. XeLaTeX is the default;
+choose Typst per document, or for every document on a machine with
+`engine: typst` in `mdbrand config` (flag > front matter > config). The
+result line says which engine set the PDF (`engine typst`): read it before
+assuming XeLaTeX. What changes for the author:
 
 - Raw LaTeX (`\textcolor{…}`, `\vspace`) stops the build, since Typst
   cannot set it. A `\newpage` on a line of its own breaks the page, as in
   XeLaTeX. Write it in Markdown; a cross-reference is `[@fig:x]`,
-  `[@tbl:x]`, `[@sec:x]` on a `{#fig:x}` label, as in a thesis.
+  `[@tbl:x]`, `[@eq:x]`, `[@sec:x]` on a `{#fig:x}` label, as on XeLaTeX.
 - `pdf_standard: [a-2b, ua-1]` (in the document or the bundle) makes Typst
   write a conforming PDF/A or PDF/UA and refuse one that would not conform.
   Under PDF/UA every picture needs a description — `![A map of the
@@ -499,12 +511,14 @@ and stays so; choose Typst per document. What changes for the author:
   built-in bundle, where Inter is absent, falls back to Libertinus Serif.
 - The page is close to XeLaTeX's but not the same: breaks fall elsewhere, so
   quote page numbers from the PDF that was built.
+- Only a labelled equation, `$$…$$ {#eq:x}`, is numbered, as in XeLaTeX; a
+  hand-written `\qquad (3)` prints once, as written.
 
 ## Brand bundles
 
 `brands_dir` (see `mdbrand config`) holds one directory per identity:
 `brand.yaml` plus a logo. `mdbrand brand new <name>` creates one;
-`mdbrand brand validate <name>` catches what would print wrong — an SVG that
+`mdbrand brand validate <name>` (or `./dir`, a bundle anywhere) catches what would print wrong — an SVG that
 merely wraps a bitmap, artwork outside the `viewBox`, a `data:` URI that
 converts to a blank page, a display font whose path moved, colours that are not
 6-digit hex, slide colours under WCAG contrast.
@@ -567,14 +581,15 @@ converts to a blank page, a display font whose path moved, colours that are not
   reads (data, figures); not the bundle's files, nor a `.bib`/`.csl`, which
   print only what is cited. mdlive stops on the same `mdbrand.forbid`. Fix: take
   the word out — a client's data reproduced for a demo is renamed.
-- **XeLaTeX only**, and mdbrand runs it: never call pandoc's PDF engine or d2's
-  own PDF export by hand.
+- **XeLaTeX or Typst, and mdbrand runs them**: never call pandoc's PDF engine,
+  `typst compile` or d2's own PDF export by hand.
 
 ## When a build looks wrong
 
 `--work ./out` keeps everything: the generated `.tex` and preamble, the
-rewritten Markdown, every figure as SVG and PDF, and the full XeLaTeX log. Read
-the log before theorising. `pdffonts x.pdf` says which faces were embedded;
+rewritten Markdown, every figure as SVG and PDF, and the full XeLaTeX log —
+under Typst, the `.typ` and the Markdown pandoc wrote it from. Read the log
+before theorising. `pdffonts x.pdf` says which faces were embedded;
 `pdfinfo x.pdf` gives page size and count.
 
 An overfull line is reported on stderr with how far it ran and the text it
@@ -588,19 +603,28 @@ sheet is cut there, and fails the build naming the word: write a URL as
 `mdbrand doctor` checks all of these and prints, for anything missing, the
 install command and the project's page.
 
-- Always: [pandoc](https://pandoc.org), XeLaTeX from
-  [TeX Live](https://tug.org/texlive/) (beamer and pgf for decks), and
+- Always: [pandoc](https://pandoc.org) and
   [rsvg-convert](https://gitlab.gnome.org/GNOME/librsvg), 2.41 or later: 2.40,
   the usual Windows build, prints d2's masks as black boxes and the build stops
   (exit 3). On Windows take MSYS2's: `pacman -S mingw-w64-x86_64-librsvg`.
+- A PDF with `engine: latex` (the default): XeLaTeX from
+  [TeX Live](https://tug.org/texlive/), beamer and pgf for decks.
 - Documents with figures: [d2](https://d2lang.com) for diagrams;
   [vega-cli](https://github.com/vega/vega/tree/main/packages/vega-cli) and
   vega-lite for charts — 6.4.0 or later in a decimal-comma language.
 - `engine: typst` only: [typst](https://github.com/typst/typst/releases)
   in place of XeLaTeX (`cargo install --locked typst-cli`, `brew install typst`),
-  and pandoc 3.7 or later — an older one stops the build (exit 3).
-- Recommended: `pdftotext` from [poppler](https://poppler.freedesktop.org/),
-  which reads each PDF back to check its text layer.
+  pandoc 3.7 or later, and `pdffonts` and `pdftotext` from
+  [poppler](https://poppler.freedesktop.org/) (`apt install poppler-utils`),
+  which read Typst's PDF back; any of them missing stops the build (exit 3).
+- A thesis, or a document that labels `{#fig:x}`, built as a .docx, an .epub
+  or XeLaTeX's PDF: [pandoc-crossref](https://github.com/lierdakil/pandoc-crossref/releases),
+  the release built for your pandoc — missing or mismatched stops (exit 3).
+- Recommended under XeLaTeX: `pdftotext` (poppler), which reads each PDF back
+  for its text layer, its headings and the page feet; without it the build
+  warns that none of that was checked.
+- `--to pptx`: LibreOffice (`soffice`) for the overflow estimate, else a
+  warning. `mdbrand audit`: `mutool` (mupdf-tools).
 - Fonts: the bundle's body face, found through fontconfig. A named bundle whose
   face is absent stops the build (exit 3); `brand: none` falls back to Latin
   Modern and builds on a bare machine.

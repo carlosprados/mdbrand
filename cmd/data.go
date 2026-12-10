@@ -65,7 +65,12 @@ A table comes from the same data, declared in a fenced block:
 
 or ![Caption](data/sedes.csv) alone on its line, for a whole file. decimals
 rounds exactly and writes the document's lang (0,192 in es). A decimal comma
-in the data is a number only where lang writes one. Any id, field or key that
+in the data is a number only where lang writes one, and there a dot with
+exactly three digits after it (1.065, as INE writes 1065) may be a thousands
+mark: a column whose cells write a decimal comma or two dots (1.333.535) reads
+every dot as one, and a cell like 1.065 in a column that says neither stops a
+total, a rounding or a sort, naming both readings; printed, it stays as
+written. Any id, field or key that
 does not exist stops the build naming the ones that do; a record missing a
 column's field too (field: ~ is a deliberately empty cell), and a blank or
 text cell in a totalled column.

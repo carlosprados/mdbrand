@@ -41,7 +41,7 @@ instead: mdbrand example lists them.`,
 			// A scaffold would build nothing: a thesis is a master file and its
 			// front parts, and the README shows the whole set.
 			if style == tex.Thesis {
-				return exit.AsUsage(fmt.Errorf("mdbrand new does not scaffold a thesis: it is a master file and the files of its front parts. See the README, \"A doctoral thesis\""))
+				return exit.AsUsage(fmt.Errorf("mdbrand new does not scaffold a thesis: it is a master file and the files of its front parts. Start from mdbrand example tesis"))
 			}
 			if brandName == "" {
 				brandName = viper.GetString("brand")

@@ -210,7 +210,7 @@ build it with --to pdf, or as a deck with --style slides`, p.style)
 	if err := p.readThesis(inputs, takesCrossref(formats, p.engine)); err != nil {
 		return nil, err
 	}
-	if err := p.fill(inputs); err != nil {
+	if err := p.fillLabelled(inputs, formats); err != nil {
 		return nil, err
 	}
 	p.pdfToo = slices.Contains(formats, "pdf")
@@ -332,11 +332,16 @@ func toolsFor(formats []string, engine string) []string {
 	for _, f := range formats {
 		for _, t := range tools[f] {
 			// Typst typesets what xelatex would: TeX Live need not be there.
+			// Its PDF is read back for the faces and the measure, which
+			// failed with exit 3 halfway through a build without poppler.
+			need := []string{t}
 			if t == "xelatex" && engine == EngineTypst {
-				t = "typst"
+				need = []string{"typst", "pdffonts", "pdftotext"}
 			}
-			if !slices.Contains(out, t) {
-				out = append(out, t)
+			for _, n := range need {
+				if !slices.Contains(out, n) {
+					out = append(out, n)
+				}
 			}
 		}
 	}
@@ -473,7 +478,7 @@ func isCrossref(key string) bool {
 // citationProblems stops a build whose citations would print wrong. With a
 // bibliography, a key it lacks prints as "(key?)"; without one, every
 // [@key] prints as written. pandoc exits 0 either way.
-func citationProblems(m doc.Meta, pandocOut, product string) error {
+func citationProblems(m doc.Meta, pandocOut, product string, xref bool) error {
 	if keys := missingCitations(pandocOut); len(keys) > 0 {
 		return fmt.Errorf(`the bibliography has no entry for %d citation key(s):
   %s
@@ -485,18 +490,18 @@ else would have told you. Fix the key or add the entry.`,
 		return nil
 	}
 	keys := uniqueMatches(citeRe, pandocOut)
-	// A thesis's cross-references are pandoc-crossref's, not citations.
-	if m.Options.Thesis != nil {
+	// Where pandoc-crossref runs, its references are not citations.
+	if xref {
 		keys = slices.DeleteFunc(keys, isCrossref)
 	}
 	if len(keys) == 0 {
 		return nil
 	}
-	var xref []string
+	var xrefs []string
 	for _, k := range keys {
 		for _, p := range crossrefPrefixes {
 			if strings.HasPrefix(k, p) {
-				xref = append(xref, "@"+k)
+				xrefs = append(xrefs, "@"+k)
 				break
 			}
 		}
@@ -507,10 +512,10 @@ Without a bibliography pandoc prints each one as written, "[@%s]", in the
 finished %s, and exits 0. Declare bibliography: refs.bib (a path relative to
 the document), or the entries under references: in the front matter.`,
 		len(keys), strings.Join(keys, ", @"), keys[0], product)
-	if len(xref) > 0 {
+	if len(xrefs) > 0 {
 		msg += fmt.Sprintf(`
-%s read as pandoc-crossref references: mdbrand does not number figures,
-tables or sections, so write the reference out ("Figure 3").`, strings.Join(xref, ", "))
+%s read as pandoc-crossref references: a deck or a letter does not number
+figures, tables, equations or sections, so write the reference out ("Figure 3").`, strings.Join(xrefs, ", "))
 	}
 	return errors.New(msg)
 }

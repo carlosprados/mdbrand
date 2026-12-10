@@ -631,6 +631,32 @@ if [ $status -eq 0 ]; then
 		bad "equation numbers are '$nums', want '(13) '"
 fi
 
+# crossref: outside a thesis only Typst's PDF numbered a label; XeLaTeX
+# printed "{#eq:x}" beside the formula, and the .docx and .epub "See @fig:a.",
+# exit 0 all. pandoc-crossref now numbers a report or note that labels.
+echo
+echo "testdata/crossref.md — labels outside a thesis are numbered in every output"
+out="$("$bin" build "$root/testdata/crossref.md" --to pdf,docx,epub -o "$work/crossref.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+if [ $status -eq 0 ]; then
+	for f in crossref.pdf crossref.docx crossref.epub; do
+		case $f in
+			*.pdf) t="$(pdftotext "$work/$f" - | tr '\n' ' ')" ;;
+			# crossref joins "figure" and its number with a no-break space.
+			*) t="$(pandoc "$work/$f" -t plain | tr '\n' ' ' | sed 's/\xc2\xa0/ /g')" ;;
+		esac
+		if has -F 'As figure 1 draws, the result in table 1 follows from equation 1' <<<"$t" &&
+			! has -E '@(fig|tbl|eq):|\{#eq:' <<<"$t"; then
+			ok "$f: the references read figure 1, table 1, equation 1"
+		else
+			bad "$f: references not numbered: $(grep -oE '.{0,30}(@|\{#)(fig|tbl|eq):.{0,20}' <<<"$t" | head -2)"
+		fi
+	done
+fi
+
 # headings: a heading whose first paragraph is one line long sat at the foot
 # of a page with that line, the rest overleaf. Each must share its page with
 # the start of its second paragraph.
@@ -1323,6 +1349,7 @@ traps=(
 	"missing-data.md|fail|data that is not there"
 	"unknown-data-key.md|fail|the ones that exist are m5.large, m5.xlarge"
 	"table-typo.md|fail|has no field \"famila\"; the fields are"
+	"forbid-line.md|fail|forbid-line.md line 9 names \"Globex\""
 	"chart-mixed-data.md|fail|coste: 1 number(s) and \"1250,5\", \"1875,25\""
 	"chart-url-mixed.md|fail|data \"../data/sedes.csv\" mixes numbers and text"
 	"unknown-placeholder.md|fail|the ones that exist are {{words}}"
@@ -1339,10 +1366,12 @@ traps=(
 	"missing-style.md|fail@typst|DejaVu Sans has no small caps|--brands-dir $root/testdata/brands"
 	"d2-hash.md|fail|line 1 of the d2 block captioned \"Custodia de claves\": b: B. HSM con PKCS#11 {"
 	"d2-syntax.md|fail|line 3 of the d2 block captioned \"Flujo de altas\", column 1:"
-	"cite-no-source.md|fail@latex|2 citation(s) but nothing to cite them from"
-	# Typst reads [@fig:arq] as the cross-reference it is, not a citation.
-	"cite-no-source.md|fail@typst|1 citation(s) but nothing to cite them from"
-	"cite-no-source.md|fail|@fig:arq read as pandoc-crossref|--to docx --brand none"
+	# [@fig:arq] is the cross-reference it is, not a citation, on every output.
+	"cite-no-source.md|fail|1 citation(s) but nothing to cite them from"
+	"cite-no-source.md|fail|1 citation(s) but nothing to cite them from|--to docx --brand none"
+	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope"
+	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope|--to docx --brand none"
+	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope|--to epub --brand none"
 	"dead-anchor.md|fail|#setup — did you mean #set-up?"
 	"dead-anchor.md|fail|#setup — did you mean #set-up?|--to docx --brand none"
 	"raw-html.md|fail|width=\"200\"> — write ![caption](picture.png)"

@@ -126,7 +126,15 @@ what turns them on (or the entries themselves, under references:):
 Those paths resolve against the document, not the working directory, and one
 that is not there stops the build by name instead of shipping a PDF full of
 [@key?]. A [@key] in a document with neither stops it too: pandoc would print
-it as written. So does a link to an anchor nothing carries — [x](#setup) beside
+it as written.
+
+[@fig:x] is a cross-reference to a label, not a citation: {#fig:x} on a
+figure (on a fence: d2 #fig:x caption="…"), ": Caption {#tbl:x}" under a
+table, "$$…$$ {#eq:x}" on an equation, {#sec:x} on a numbered heading. A
+report, note or thesis numbers them in every output — pandoc-crossref does,
+but for Typst's PDF — and only a labelled equation takes a number. A
+reference to a label nothing carries stops the build. So does a link to an
+anchor nothing carries — [x](#setup) beside
 a heading "Set-up", whose anchor is #set-up — named with the nearest that
 exists, and a raw \ref or \cite that would print "??". A table row taller than a
 page stops it too: a row cannot break, and LaTeX would cut it at the foot.
@@ -146,7 +154,19 @@ Every style is there, with the same checks, about twice as fast and without
 TeX Live. Raw LaTeX stops a Typst build, since Typst cannot set it, but for
 a \newpage on its own line, which breaks the page; a
 cross-reference is [@fig:x] on a {#fig:x} label. The .docx, .pptx and .epub
-are the same under either engine.
+are the same under either engine. engine: typst in the config file sets it
+for every document on the machine, and the result line names the engine.
+
+    mdbrand:
+      pdf_standard: [a-2b, ua-1]  # engine typst: PDF/A to archive, PDF/UA for accessibility
+
+Typst then writes a conforming PDF or stops naming what would not conform:
+under PDF/UA a picture with no description, under any of them a PDF picture
+(give it as SVG, PNG or JPEG). XeLaTeX with a standard stops: it cannot
+promise one.
+
+A running title wider than the header's room stops the build; give the
+header a shorter one with mdbrand.short_title: "Oferta Acme".
 
 {{data.maquinas[m5.large].ram}} prints a value from the data files beside the
 document (data/maquinas.yaml), literally and as written; a key that is not

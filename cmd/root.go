@@ -45,16 +45,18 @@ func Root() *cobra.Command {
 		Use:   "mdbrand",
 		Short: "Markdown to a branded A4 PDF, in one command",
 		Long: `mdbrand turns a Markdown document into a branded A4 PDF with pandoc and
-XeLaTeX: cover with your logo, running header with your logo, D2 diagrams and
-Vega-Lite charts rendered and sized so their text is legible on paper. With
-style slides, the same document is a 16:9 deck for a talk.
+XeLaTeX, or Typst per document: cover with your logo, running header with your
+logo, D2 diagrams and Vega-Lite charts rendered and sized so their text is
+legible on paper. With style slides, the same document is a 16:9 deck for a
+talk; with style thesis, a UPM doctoral thesis. --to docx, pptx and epub write
+it for Word or Google Docs, PowerPoint and an e-reader.
 
 The brand lives in a bundle outside this tool — a directory with a brand.yaml,
 a logo and colours — so the same document can be published under a different
 identity by changing one word.
 
   mdbrand example                      worked examples to start from: report, note, letter,
-                                       data, essay, talk with speaker notes
+                                       data, essay, talk with speaker notes, thesis
   mdbrand example carta                write one out, then build it
   mdbrand build report.md              build using the document's own front matter
   mdbrand new report.md                a bare scaffold, when no example is near
@@ -228,7 +230,8 @@ func configCmd() *cobra.Command {
 		Long: `Settings resolve in this order, later wins:
   built-in default  ->  config file  ->  MDBRAND_* environment  ->  flag
 
-The keys are brands_dir, brand, style, wordcount and formats. No config file is
+The keys are brands_dir, brand, style, engine, wordcount, formats, forbid and
+forbid_brand; mdbrand config init writes a file with each, explained. No config file is
 the normal case; one that does not parse, a --config that leads nowhere, or an
 unknown key stops every command with exit 2.`,
 		RunE: func(cmd *cobra.Command, _ []string) error {

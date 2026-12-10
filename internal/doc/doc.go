@@ -279,6 +279,11 @@ type File struct {
 	// fails: watch mode must watch the picture that is missing, since creating
 	// it is exactly the change that should rebuild.
 	Refs []string
+
+	// BodyLine is the source line the body starts on, counted when the file
+	// is read: the front matter may be written again later (data filled in),
+	// and a message that names a line must name the author's.
+	BodyLine int
 }
 
 var fmRe = regexp.MustCompile(`(?s)\A---\r?\n(.*?)\r?\n(?:---|\.\.\.)[ \t]*\r?\n`)
@@ -289,9 +294,10 @@ func Read(path string) (*File, error) {
 	if err != nil {
 		return nil, err
 	}
-	f := &File{Path: path, Body: string(raw)}
+	f := &File{Path: path, Body: string(raw), BodyLine: 1}
 	if m := fmRe.FindStringSubmatch(f.Body); m != nil {
 		f.Body = f.Body[len(m[0]):]
+		f.BodyLine = strings.Count(m[0], "\n") + 1
 		if err := f.SetFrontMatter(m[1]); err != nil {
 			return nil, err
 		}

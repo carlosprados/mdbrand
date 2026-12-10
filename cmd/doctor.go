@@ -27,14 +27,20 @@ func doctorCmd() *cobra.Command {
 		Use:   "doctor",
 		Short: "Check the toolchain and print exactly how to fix what is missing",
 		Long: `Verify every external piece a build needs and print the install command for
-what is absent. Required for any build: pandoc, xelatex, rsvg-convert and a few
-LaTeX packages. Required only if the document has diagrams: d2, vl2svg.
-Recommended: pdftotext, which reads each PDF back so a text layer that copies
-as garbage stops the build; without it a build warns that it was not checked.
+what is absent. Required for any build: pandoc and rsvg-convert; for a PDF
+with engine latex (the default), xelatex and a few LaTeX packages. Required
+only if the document has diagrams: d2, vl2svg. Required only for engine
+typst: typst, pandoc 3.7 or later, and poppler's pdffonts and pdftotext,
+which read Typst's PDF back. Required only for a thesis, or a document that
+labels a figure, table or equation ({#fig:x}) built as a .docx, an .epub or
+XeLaTeX's PDF: pandoc-crossref, the release built for your pandoc.
+Recommended under XeLaTeX: pdftotext, which reads each PDF back for a text
+layer that copies as garbage, a heading that never printed and a page that
+ends on a heading; without it a build warns that none of that was checked.
 Optional: mutool (MuPDF), which mdbrand audit reads text sizes with, and
 soffice (LibreOffice), which --to pptx uses to estimate the slides
 whose text does not fit. Required only for --to epub: epubcheck, which
-validates the package (Java). Required only for engine typst: typst.`,
+validates the package (Java).`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			out := cmd.OutOrStdout()
 			fails := printChecks(out, append(toolChecks(), latexChecks()...))

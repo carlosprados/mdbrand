@@ -98,7 +98,7 @@ Export it as SVG, which mdbrand sizes like a figure, or as PNG`, o.Input, pic[1]
 	if err != nil {
 		return err
 	}
-	if err := citationProblems(d.Meta, pandocOut, "deck"); err != nil {
+	if err := citationProblems(d.Meta, pandocOut, "deck", false); err != nil {
 		return err
 	}
 	if err := filterProblems(pandocOut, b); err != nil {

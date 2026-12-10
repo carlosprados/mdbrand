@@ -26,6 +26,9 @@ for t in freeze vhs ffmpeg convert pdftoppm; do
 done
 [ -x "$root/mdbrand" ] || { echo "no binary at $root/mdbrand — run just build first"; exit 1; }
 export PATH="$root:$PATH"
+# The pictures show the default engine whatever the machine's config says:
+# with engine: typst there, every result line read "engine typst".
+export MDBRAND_ENGINE=latex
 
 # capped <max-memory> <command>...: an ffmpeg graph with an infinite input
 # (-loop 1, loop=-1) never reaches EOF, and palettegen buffers every frame
