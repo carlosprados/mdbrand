@@ -61,6 +61,11 @@ func (p *prepared) fillLabelled(inputs *[]string, formats []string) error {
 		return err
 	}
 	p.xref = p.style == tex.Thesis || labelsCrossref(p.style, p.body, p.figs)
+	if p.xref {
+		if err := uncaptionedFigures(p.figs, p.d.Body, p.d.Path, p.d.BodyLine); err != nil {
+			return err
+		}
+	}
 	if p.xref && p.style != tex.Thesis && takesCrossref(formats, p.engine) {
 		return crossrefReady()
 	}
@@ -90,6 +95,29 @@ func unnumberedLabels(style, body, path string, first int) error {
 would print beside the formula as written. Take the label out and write the
 formula's reference out ("the energy equation"), or build it as a report or note`,
 			path, line, body[m[0]:m[1]], map[string]string{tex.Slides: "deck", "letter": "letter"}[style])
+	}
+	return nil
+}
+
+// uncaptionedFigures stops a labelled figure that has no caption.
+// pandoc-crossref numbers only a captioned figure, so the label went
+// nowhere and the build stopped on "1 cross-reference(s) to nothing" —
+// naming the reference, when the figure was what lacked something.
+func uncaptionedFigures(figs []*doc.Fig, body, path string, first int) error {
+	for _, f := range figs {
+		if !isCrossref(f.ID) || strings.TrimSpace(f.Caption) != "" {
+			continue
+		}
+		where := path
+		if i := strings.Index(body, "#"+f.ID); i >= 0 {
+			where = fmt.Sprintf("%s line %d", path, first+strings.Count(body[:i], "\n"))
+		}
+		fix := `caption="…" on its fence`
+		if !f.Fenced {
+			fix = "a caption between its brackets, ![Caption](…)"
+		}
+		return fmt.Errorf(`%s: figure #%s has no caption, and only a captioned
+figure is numbered, so a reference to it leads nowhere. Give it %s`, where, f.ID, fix)
 	}
 	return nil
 }
