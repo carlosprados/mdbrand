@@ -119,9 +119,11 @@ engine. Only a labelled formula is numbered, as in LaTeX: a hand-written
 [pandoc-crossref](https://github.com/lierdakil/pandoc-crossref), the release
 built for your pandoc; Typst's PDF numbers by itself. A document without a
 label never runs it. A reference to a label nothing carries stops the build,
-where pandoc would print `¿fig:x?` and exit 0. A deck or a letter does not
-number: write "Figure 3". An equation labelled there, `{#eq:x}`, stops the
-build by its line, since it would print beside the formula.
+where pandoc would print `¿fig:x?` and exit 0. A labelled figure needs a
+caption, since only a captioned one is numbered; one without stops the build
+by its line. A deck or a letter does not number: write "Figure 3". An
+equation labelled there, `{#eq:x}`, stops the build by its line, since it
+would print beside the formula.
 
 ## Names a document must not print
 

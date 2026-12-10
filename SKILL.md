@@ -267,7 +267,7 @@ may instead sit in the front matter under `references:`. A `[@key]` with
 neither stops the build too.
 
 `[@fig:x]` is a cross-reference, not a citation. In a report, note or thesis,
-label a figure `![…](x.d2){#fig:x}` (a fenced one: ```` ```d2 #fig:x caption="…" ````),
+label a figure `![Caption](x.d2){#fig:x}` (a fenced one: ```` ```d2 #fig:x caption="…" ````; no caption, no number, and the build stops),
 a table `: Caption {#tbl:x}` under it, an equation `$$…$$ {#eq:x}`, a numbered
 heading `{#sec:x}`; `[@fig:x]` then prints "figure 1" in the PDF, the .docx
 and the .epub, on either engine. Only a labelled equation is numbered: a
