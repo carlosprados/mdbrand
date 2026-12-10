@@ -1,8 +1,9 @@
 # mdbrand
 
 Markdown in, branded A4 PDF out, in one command — reports, notes and letters,
-or, with `style: slides`, a branded 16:9 deck for a technical talk and its
-speaker notes.
+a UPM doctoral thesis, or, with `style: slides`, a branded 16:9 deck for a
+technical talk and its speaker notes. The same source also builds as a
+`.docx` for Word or Google Docs, a `.pptx` and an `.epub`.
 
 It is built to be driven by an AI agent first — Claude Code writes the
 Markdown, mdbrand turns it into the document and refuses, naming the fix,
@@ -18,7 +19,7 @@ informe.pdf  (7 pages, 2841 words by ib, brand amplia, style report)
   fig latencia.vl.json    127×60 mm   text 12.0pt
 ```
 
-pandoc and XeLaTeX do the typesetting. mdbrand supplies the part you otherwise
+pandoc and XeLaTeX — or Typst, per document — do the typesetting. mdbrand supplies the part you otherwise
 rebuild from scratch every time: a cover with your logo, a running header with
 your logo, D2 diagrams and Vega-Lite charts rendered and **sized so their text
 is legible on paper**, and a build that refuses to hand you a PDF with holes in
@@ -49,7 +50,7 @@ same traps. They are now the tool's behaviour, not something to remember:
 
 | The trap | What mdbrand does |
 |---|---|
-| `pdflatex` chokes on the Unicode these documents are full of | XeLaTeX always; the engine is not a flag |
+| `pdflatex` chokes on the Unicode these documents are full of | XeLaTeX by default, never pdflatex; Typst is the one alternative (`engine: typst`) |
 | A font without the glyph prints **nothing**, and only the LaTeX log knows (`DejaVu Serif` has no `☐` or `⏱`; Latin Modern no `↔` or `≈`) | mdbrand runs XeLaTeX itself, reads the log, and **fails** naming each missing character and font |
 | A d2 `\|md\|` block becomes a `<foreignObject>` and `rsvg-convert` drops it silently | Detected before rendering; the build stops and says why |
 | A picture inside an SVG or a Vega image mark, linked by a relative path, leaves an empty frame | Resolved against the source and embedded in the figure; a missing or remote one stops the build by name |
@@ -122,7 +123,7 @@ Required for every build:
 | Tool | What it does here | Debian / Ubuntu | Fedora | Arch |
 |---|---|---|---|---|
 | **[pandoc](https://pandoc.org)** ([install](https://pandoc.org/installing.html)) | Markdown → LaTeX | `apt install pandoc` | `dnf install pandoc` | `pacman -S pandoc` |
-| **[XeLaTeX](https://tug.org/texlive/)** (or [MiKTeX](https://miktex.org)) | LaTeX → PDF, with Unicode | `apt install texlive-xetex` | `dnf install texlive-xetex` | `pacman -S texlive-xetex` |
+| **[XeLaTeX](https://tug.org/texlive/)** (or [MiKTeX](https://miktex.org)) | LaTeX → PDF, with Unicode — for `engine: latex`, the default | `apt install texlive-xetex` | `dnf install texlive-xetex` | `pacman -S texlive-xetex` |
 | **[rsvg-convert](https://gitlab.gnome.org/GNOME/librsvg)** | SVG → vector PDF for figures | `apt install librsvg2-bin` | `dnf install librsvg2-tools` | `pacman -S librsvg` |
 
 LaTeX packages, all on [CTAN](https://ctan.org):
@@ -152,13 +153,27 @@ Required only if a document contains diagrams:
 
 Recommended: **[pdftotext](https://poppler.freedesktop.org/)** from poppler
 (`apt install poppler-utils`, `dnf install poppler-utils`, `pacman -S poppler`).
-Each PDF is read back through it, and a text layer that would copy as garbage
-stops the build; without it the build warns that the check did not run.
+Each PDF is read back through it: a text layer that would copy as garbage, a
+heading that never printed and a page that ends on a heading stop the build.
+Without it a XeLaTeX build warns that none of that was checked; under
+`engine: typst` it is required, with poppler's `pdffonts`.
+
+For a thesis, and for a document that labels a figure, table or equation
+(`{#fig:x}`, see [Cross-references](#cross-references)) built as a `.docx`,
+an `.epub` or XeLaTeX's PDF:
+**[pandoc-crossref](https://github.com/lierdakil/pandoc-crossref/releases)**,
+the release built for the pandoc you run — a missing or mismatched one stops
+the build (exit 3).
+
+Optional: **LibreOffice** (`soffice`, `apt install libreoffice-impress-nogui`),
+which `--to pptx` renders the deck with to estimate the slides whose text does
+not fit, and **[mutool](https://mupdf.com/)** (`apt install mupdf-tools`),
+which `mdbrand audit` reads text sizes with.
 
 For `engine: typst` only: **[typst](https://github.com/typst/typst/releases)**,
 which takes XeLaTeX's place and needs none of the LaTeX packages
 (`cargo install --locked typst-cli`, `brew install typst`, or a binary from its
-releases), and **pandoc 3.7 or later**: an older pandoc writes Typst that Typst
+releases), poppler's `pdffonts` and `pdftotext` (above), and **pandoc 3.7 or later**: an older pandoc writes Typst that Typst
 refuses or reads wrong, so the build stops (exit 3) and says so. Ubuntu 24.04's
 apt pandoc is 3.1.3; take a `.deb` from
 [pandoc's releases](https://github.com/jgm/pandoc/releases).
@@ -174,7 +189,9 @@ glyphs you type. [Inter](https://rsms.me/inter/) is a good default
 by name rather than letting XeLaTeX substitute one nobody chose; `--brand none`
 is the exception, and falls back to Latin Modern with a warning, because the
 built-in bundle is the one that has to work on a machine with nothing on it.
-Installed fonts are discovered through
+Code is set in [DejaVu Sans Mono](https://dejavu-fonts.github.io/)
+(`apt install fonts-dejavu-core`); a machine without it keeps pandoc's Latin
+Modern Mono. Installed fonts are discovered through
 [fontconfig](https://www.freedesktop.org/wiki/Software/fontconfig/), so
 `fc-cache -f` after dropping files into `~/.local/share/fonts` is all it takes.
 
@@ -240,7 +257,7 @@ When you have an identity of your own, one word switches the document over:
 
 ### Worked examples
 
-Six worked examples travel inside the binary, one for each kind of document,
+Seven worked examples travel inside the binary, one for each kind of document,
 and every one builds on a bare machine. Start from the nearest instead of an
 empty file:
 
@@ -269,16 +286,16 @@ mdbrand example ensayo && mdbrand build ensayo.md --watch   # edit it: the cover
 
 | Command | What it does |
 |---|---|
-| `mdbrand build <doc.md>` | Build the PDF. `--to pdf,docx,notes` which outputs · `-o` output path · `--brand` · `--style` · `--engine latex\|typst` · `--work <dir>` keep the LaTeX and log · `-q` only the result line · `-w`/`--watch` rebuild on every save · `--wordcount ib\|all` · `--allow-missing-glyphs` |
+| `mdbrand build <doc.md>` | Build the PDF. `--to pdf,docx,pptx,epub,notes` which outputs · `-o` output path · `--brand` · `--style` · `--engine latex\|typst` · `--work <dir>` keep the LaTeX and log · `-q` only the result line · `-w`/`--watch` rebuild on every save · `--wordcount ib\|all` · `--allow-missing-glyphs` |
 | `mdbrand example [name] [dir]` | List the worked examples, or write one out to start from. `--show` prints it instead |
 | `mdbrand new <doc.md>` | Scaffold a bare document that already builds. `--title` · `--subtitle` · `--author` · `--brand` · `--style` · `--toc` |
 | `mdbrand diagrams <doc.md>` | Figure sizes and smallest label size, without building, with the document's brand and style (a slide's frame is not a page). `--brand` · `--style` override them · `--out <dir>` also keeps the rendered PDFs |
 | `mdbrand audit <doc.pdf>` | Check a PDF mdbrand did not build — a university's or a journal's LaTeX template, Overleaf — with the checks a build makes on its own: missing glyphs, undefined references, overfull lines and pages from the log beside it; private-use characters in the text layer, lines cut at the sheet's edge, faces not embedded or Type 3, pictures under 72/150 ppi from the PDF. `--max-pages N` · `--body-until References` measures the body · `--paper a4\|letter` · `--anonymous` · `--log <file>`; with mutool, text under 6pt |
 | `mdbrand data <doc.md> [path]` | The data files a document can print, with their shape; or what one path names |
 | `mdbrand doctor` | Check the toolchain — beamer for decks, vega-cli 6.4.0 for charts in a decimal-comma language included — and the installed bundles; prints the install command for anything missing |
-| `mdbrand brand list` · `show` · `validate` · `new` · `path` | Create and diagnose brand bundles: unknown keys, `requires:`, the slides section's contrast, the logo and fonts |
+| `mdbrand brand list` · `show` · `validate` · `new` · `path` | Create and diagnose brand bundles: unknown keys, `requires:`, the slides section's contrast, the logo and fonts. `validate` takes a name or a bundle's directory (`./acme`) |
 | `mdbrand config` · `config init` | What settings are in effect and where they came from |
-| `mdbrand skill install` · `show` · `path` | Install the agent skill, so an AI assistant drives the tool correctly |
+| `mdbrand skill install [--dir d]` · `show` · `path` | Install the agent skill, so an AI assistant drives the tool correctly |
 | `mdbrand version` | Which build this is |
 
 Flags always beat the front matter, so a one-off never means editing the
@@ -539,8 +556,9 @@ caption: Instancias m5 para {{data.cliente.nombre}}
   Spanish, `0.192` in English.
 - A decimal comma in the data (`0,085`, as a Spanish spreadsheet exports it) is
   a number only when the document's `lang` writes one. Reading it everywhere
-  would turn an English `1,234` into one point two. Thousands marks are never
-  read as numbers.
+  would turn an English `1,234` into one point two. Thousands marks are read
+  only in a column that shows them, and only where `lang` writes a decimal
+  comma (see the values above).
 - Sorting is numeric when every value is a number, and otherwise follows the
   language's collation, so *Ávila* sorts beside *Avilés* and not after *Zamora*.
 - Every mistake stops the build with the names that exist: an id in `rows`, a
@@ -624,6 +642,30 @@ built for your pandoc; Typst's PDF numbers by itself. A document without a
 label never runs it. A reference to a label nothing carries stops the build,
 where pandoc would print `¿fig:x?` and exit 0. A deck or a letter does not
 number: write "Figure 3".
+
+### Names a document must not print
+
+A client's name in a demo built for another, a project code in a public
+paper: a document that names what it must not stops the build, naming the
+file, the line and the rule that matched. Nothing is listed by default, and
+three lists add up:
+
+```yaml
+# ~/.config/mdbrand/config.yaml
+forbid: [Globex]                  # every document
+forbid_brand:
+  acme: [Initech, ProductoX]      # documents built with the acme bundle
+# a document's front matter
+mdbrand:
+  forbid: [{pattern: '\bPROJ-\d+\b'}]
+```
+
+A word matches whole and ignoring case; `{pattern: …}` is a Go regular
+expression. The body, the front matter's values and every file the document
+reads — data, figures — are checked; the bundle's own files and a `.bib` or
+`.csl`, which print only what is cited, are not. mdlive stops on the same
+`mdbrand.forbid`. The fix is to take the word out: a client's data reproduced
+for a demo is renamed, not shown.
 
 ### Coloured words
 
@@ -730,10 +772,11 @@ the author's widths and are kept.
 
 | Style | Shape |
 |---|---|
-| `report` | Cover page with logo, orange rule, title, subtitle, author and date; running header with logo from page 2; optional table of contents |
+| `report` | Cover page with logo, a rule in the brand's primary, title, subtitle, author and date; running header with logo from page 2; optional table of contents |
 | `note` | No cover: title block at the top of page 1, header from page 1. For internal notes |
 | `letter` | Letterhead, recipient block, place and date, subject, greeting; signature appended after the body |
 | `slides` | A 16:9 deck, 160 × 90 mm: title slide, a cover slide per section, a footer with the logo, the title and the slide number. See [Slides](#slides) |
+| `thesis` | A UPM doctoral thesis: three fixed pages, front parts, chapters and appendices in files of their own. See [A doctoral thesis](#a-doctoral-thesis) |
 
 `letter` takes extra front matter:
 
@@ -869,7 +912,8 @@ mdbrand:
   style: slides
 ```
 
-The same Markdown makes a deck, set by beamer through the same XeLaTeX run, so
+The same Markdown makes a deck, set by beamer in the same XeLaTeX run (or by
+Typst, under `engine: typst`), so
 the missing-glyph check, the text layer, `{{data…}}`, `{{words}}`,
 `[words]{.accent}` and the figures all work as on the page. Its shape:
 
@@ -904,6 +948,9 @@ the missing-glyph check, the text layer, `{{data…}}`, `{{words}}`,
   around a list to reveal it point by point. Each step is a page that keeps
   the slide's number, and a slide that does not fit is reported once, by its
   fullest step.
+- A slide background, `## Title {background-color="#222629"}` or
+  `background-image=…`, is mdlive's: the PDF does not paint it and warns,
+  naming the slide; it prints on the bundle's ground.
 - The title slide carries `title`, `subtitle`, `author`, `date`, `reference`,
   `confidential` and the bundle's `footer`; `confidential` repeats in every
   slide's footer, beside `short_title` and the slide's number out of the
@@ -1249,7 +1296,7 @@ Iterate on a diagram without rebuilding the document:
 
 ```console
 $ mdbrand diagrams informe.md
-brand amplia · style report · measure 166.0 mm · text band 8.0–12.0 pt · max height 150 mm
+brand amplia · style report · measure 160.0 mm · text band 8.0–12.0 pt · max height 150 mm
 
 arquitectura.d2               37.7 × 62.8   mm   text 12.0 pt
 latencia.vl.json             126.7 × 60.2   mm   text 12.0 pt
@@ -1319,6 +1366,7 @@ Live is 2 GB. What changes for the author:
   bundle's body falls back to Libertinus Serif.
 - Type and spacing are XeLaTeX's (see "The page"); page breaks can still fall
   elsewhere.
+- Only a labelled formula, `$$…$$ {#eq:x}`, is numbered, as in XeLaTeX.
 - A thesis's PDF needs no pandoc-crossref: Typst numbers figures, tables,
   equations and chapters itself. Its `.docx` and `.epub` still take their
   numbers from pandoc-crossref.
@@ -1336,7 +1384,7 @@ must always meet it:
 ```yaml
 mdbrand:
   engine: typst
-  pdf_standard: [a-2b, ua-1]   # any of Typst's: a-1b … a-4e, ua-1, 1.4 … 2.0
+  pdf_standard: [a-2b, ua-1]   # a-1a a-1b a-2a a-2b a-2u a-3a a-3b a-3u a-4 a-4e a-4f, ua-1, 1.4 … 2.0
 ```
 
 - Figures are placed as SVGs with their text in outlines, because Typst
@@ -1496,6 +1544,9 @@ style: report
 engine: latex   # who typesets the PDF when a document does not say: latex or typst
 wordcount: ib   # the {{words}} criterion when a document sets none
 formats: [pdf]  # what to write when neither --to nor the document says
+# forbid: [Globex]        # what no document may name (see "Names a document must not print")
+# forbid_brand:           # and what one bundle's documents may not
+#   acme: [Initech]
 ```
 
 Resolution order, later wins: built-in default → config file → `MDBRAND_*`
@@ -1504,7 +1555,7 @@ works, and so does `--brands-dir`.
 
 No file is the normal case. A file that is there and cannot be read stops every
 command with exit 2 — YAML that does not parse, a `--config` that leads nowhere,
-a key that is not one of the five above (`brnad:` names `brand`) — because read
+a key that is not one of those above (`brnad:` names `brand`) — because read
 as no configuration, it would build every document without a `brand:` of its
 own unbranded.
 
@@ -1707,7 +1758,7 @@ in the binary, so it works the same on any machine:
 - **`mdbrand <command> --help`** is the whole manual; an agent can drive the
   tool from help output without reading this file.
 - **`mdbrand example`** hands it a document that already builds for each kind
-  of task — report, note, letter, data, essay, talk — to adapt rather than
+  of task — report, note, letter, data, essay, talk, thesis — to adapt rather than
   write from nothing.
 - **The exit status** says who acts: 1 the document, 2 the command line, 3 the
   machine (see [Commands](#commands)).
