@@ -154,7 +154,19 @@ Every style is there, with the same checks, about twice as fast and without
 TeX Live. Raw LaTeX stops a Typst build, since Typst cannot set it, but for
 a \newpage on its own line, which breaks the page; a
 cross-reference is [@fig:x] on a {#fig:x} label. The .docx, .pptx and .epub
-are the same under either engine.
+are the same under either engine. engine: typst in the config file sets it
+for every document on the machine, and the result line names the engine.
+
+    mdbrand:
+      pdf_standard: [a-2b, ua-1]  # engine typst: PDF/A to archive, PDF/UA for accessibility
+
+Typst then writes a conforming PDF or stops naming what would not conform:
+under PDF/UA a picture with no description, under any of them a PDF picture
+(give it as SVG, PNG or JPEG). XeLaTeX with a standard stops: it cannot
+promise one.
+
+A running title wider than the header's room stops the build; give the
+header a shorter one with mdbrand.short_title: "Oferta Acme".
 
 {{data.maquinas[m5.large].ram}} prints a value from the data files beside the
 document (data/maquinas.yaml), literally and as written; a key that is not

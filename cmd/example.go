@@ -32,7 +32,7 @@ var catalogue = []example{
 	{"carta", "a formal letter",
 		"style letter: letterhead, recipient lines, place and date, subject, greeting, signature"},
 	{"datos", "a document quoting numbers kept in YAML, JSON or CSV",
-		"{{data…}} values, ```table blocks filtered, sorted, totalled and transposed, a CSV linked whole, a chart by name"},
+		"{{data…}} values, ```table blocks filtered, sorted, totalled and transposed, ```kpi cards, a CSV linked whole, a chart by name"},
 	{"ensayo", "an essay with a word limit, with citations",
 		"{{words}} on the cover, {.nocount} sections, bibliography: refs.bib and [@key, p. 12] citations"},
 	{"charla", "a deck for a talk, with speaker notes",
