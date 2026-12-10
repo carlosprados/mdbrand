@@ -38,6 +38,10 @@ type prepared struct {
 	body    string
 	figs    []*doc.Fig
 	results []*fig.Result
+	// xref is set when pandoc-crossref numbers the document's labels: a
+	// thesis, or a report or note that labels a figure, table, equation or
+	// section (labelsCrossref).
+	xref bool
 	// pdfToo is set when the PDF is built as well, and measures what the
 	// .docx can only estimate.
 	pdfToo bool

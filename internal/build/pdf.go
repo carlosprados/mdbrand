@@ -140,7 +140,7 @@ func renderPDF(p *prepared, out string, inputs *[]string) error {
 	if err != nil {
 		return err
 	}
-	if err := pdfPandocProblems(d.Meta, b, string(pandocOut), slides, rep); err != nil {
+	if err := pdfPandocProblems(d.Meta, b, string(pandocOut), slides, p.xref, rep); err != nil {
 		return err
 	}
 
@@ -197,8 +197,8 @@ func renderPDF(p *prepared, out string, inputs *[]string) error {
 
 // pdfPandocProblems reads what pandoc and the filters said while writing the
 // PDF's LaTeX, and stops on what would print wrong.
-func pdfPandocProblems(m doc.Meta, b *brand.Brand, out string, slides bool, rep *Report) error {
-	if err := citationProblems(m, out, "PDF"); err != nil {
+func pdfPandocProblems(m doc.Meta, b *brand.Brand, out string, slides, xref bool, rep *Report) error {
+	if err := citationProblems(m, out, "PDF", xref); err != nil {
 		return err
 	}
 	if err := crossrefMisses(out); err != nil {
@@ -393,6 +393,12 @@ func pandocArgs(p *prepared, stem string, inputs *[]string) ([]string, error) {
 			return nil, err
 		}
 		args = append(args, more...)
+	} else if p.xref {
+		more, err := crossrefArgs(p.work, d.Meta.Lang)
+		if err != nil {
+			return nil, err
+		}
+		args = append(args, more...)
 	}
 	cites, err := citeArgs(d, o.Input, inputs)
 	if err != nil {
@@ -536,7 +542,7 @@ or choose a body face that has it. Small caps cannot be drawn: drop the
 			strings.Join(sc.Shapes, "\n  "))
 	}
 	// In LaTeX pandoc-crossref writes \ref{fig:x} and says nothing, so a
-	// thesis's reference to a missing label reaches only this log.
+	// reference to a missing label reaches only this log.
 	if xr := crossrefRefs(sc.Undefined); len(xr) > 0 {
 		return crossrefMissError(xr)
 	}

@@ -595,6 +595,36 @@ ends up printed in the middle of a sentence. And so does a `[@key]` in a
 document with no bibliography at all, which pandoc would print as written; a
 bare `@name` is left alone, since that is how a handle is written.
 
+### Cross-references
+
+````markdown
+As @fig:flow draws, @tbl:sizes follows from @eq:energy.
+
+$$E = m c^2$$ {#eq:energy}
+
+```d2 #fig:flow caption="A flow"
+a -> b
+```
+
+| Size | Value |
+|------|-------|
+| S    | 1     |
+
+: Sizes {#tbl:sizes}
+````
+
+A report, a note and a thesis number what is labelled — `{#fig:x}` on a
+figure, `{#tbl:x}` on a table's caption, `{#eq:x}` after a display formula,
+`{#sec:x}` on a numbered heading — and `[@fig:x]` or `@fig:x` prints "figure 1"
+("figura 1" in Spanish) in the PDF, the `.docx` and the `.epub`, on either
+engine. Only a labelled formula is numbered, as in LaTeX: a hand-written
+`\qquad (3)` stays as it is. The numbers come from
+[pandoc-crossref](https://github.com/lierdakil/pandoc-crossref), the release
+built for your pandoc; Typst's PDF numbers by itself. A document without a
+label never runs it. A reference to a label nothing carries stops the build,
+where pandoc would print `¿fig:x?` and exit 0. A deck or a letter does not
+number: write "Figure 3".
+
 ### Coloured words
 
 ```markdown

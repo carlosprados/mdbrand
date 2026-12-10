@@ -619,7 +619,7 @@ func splitAppendices(body string) (main, appendices string) {
 // thesis's language, before citeproc so [@fig:x] is not read as a citation.
 func thesisArgs(work, lang string) ([]string, error) {
 	meta := filepath.Join(work, "crossref.yaml")
-	if err := os.WriteFile(meta, []byte(crossrefMeta(lang)), 0o644); err != nil {
+	if err := os.WriteFile(meta, []byte(crossrefMeta(lang, true)), 0o644); err != nil {
 		return nil, err
 	}
 	args := []string{
@@ -636,11 +636,11 @@ func thesisArgs(work, lang string) ([]string, error) {
 	return args, nil
 }
 
-// crossrefMeta is pandoc-crossref's settings in the thesis's language:
-// figures, tables and equations numbered by chapter, and the words it
-// prints before a number. In the PDF LaTeX numbers them; the words are
-// crossref's.
-func crossrefMeta(lang string) string {
+// crossrefMeta is pandoc-crossref's settings in the document's language:
+// figures, tables and equations numbered by chapter in a thesis, through
+// the document elsewhere, and the words it prints before a number. In the
+// PDF LaTeX numbers them; the words are crossref's.
+func crossrefMeta(lang string, chapters bool) string {
 	words := `figureTitle: Figura
 tableTitle: Tabla
 figPrefix: [figura, figuras]
@@ -657,7 +657,7 @@ eqnPrefix: [equation, equations]
 secPrefix: [section, sections]
 `
 	}
-	return words + "chapters: true\nlinkReferences: true\n"
+	return words + fmt.Sprintf("chapters: %t\nlinkReferences: true\n", chapters)
 }
 
 var (
@@ -673,7 +673,8 @@ var (
 func crossrefReady() error {
 	const releases = "https://github.com/lierdakil/pandoc-crossref/releases"
 	if !run.Have("pandoc-crossref") {
-		return exit.AsEnvironment(fmt.Errorf(`style thesis numbers figures, tables and equations with pandoc-crossref, which is not installed.
+		return exit.AsEnvironment(fmt.Errorf(`a thesis, and a document that labels a figure, table or equation ({#fig:x}),
+numbers them with pandoc-crossref, which is not installed.
 Install the release built for your pandoc (pandoc --version names it):
   %s
   run: mdbrand doctor`, releases))
@@ -792,14 +793,15 @@ function Header(h)
 end
 `
 
-// reflowArgs are pandoc's settings for a thesis's .docx and .epub, where no
-// LaTeX numbers anything: pandoc-crossref numbers the chapters, sections to
-// the PDF's depth, figures, tables and equations, and the appendices by the
+// reflowArgs are pandoc's settings for a .docx and an .epub that
+// pandoc-crossref numbers, where no LaTeX numbers anything: crossref numbers
+// the figures, tables and equations, and the sections when they are
+// numbered — a thesis's to the PDF's depth, and its appendices by the
 // letters thesisBody labels them with. In an .epub the numbers are not
 // links: pandoc's epub writer leaves a link to a figure in another chapter
 // pointing into the chapter it is in, and epubcheck refuses it (RSC-012).
-func reflowArgs(work, lang string, epub bool) ([]string, error) {
-	if err := os.WriteFile(filepath.Join(work, "crossref.yaml"), []byte(crossrefMeta(lang)), 0o644); err != nil {
+func reflowArgs(work, lang string, epub, thesis, sections bool) ([]string, error) {
+	if err := os.WriteFile(filepath.Join(work, "crossref.yaml"), []byte(crossrefMeta(lang, thesis)), 0o644); err != nil {
 		return nil, err
 	}
 	for name, src := range map[string]string{"autolabels.lua": autoLabels, "droplabels.lua": dropLabels} {
@@ -811,8 +813,11 @@ func reflowArgs(work, lang string, epub bool) ([]string, error) {
 		"--lua-filter", "autolabels.lua",
 		"--filter", "pandoc-crossref", "--metadata-file=crossref.yaml",
 		"--lua-filter", "droplabels.lua",
-		// The book class numbers chapters, sections and subsections.
-		"-M", "numberSections=true", "-M", "sectionsDepth=3",
+	}
+	if sections {
+		// The book class numbers chapters, sections and subsections, and a
+		// report's sections are numbered as deep as the PDF's.
+		args = append(args, "-M", "numberSections=true", "-M", "sectionsDepth=3")
 	}
 	if epub {
 		args = append(args, "-M", "linkReferences=false")
@@ -855,10 +860,12 @@ func thesisTitlePage(d *doc.File, b *brand.Brand) *docx.ThesisPage {
 }
 
 // numberingArgs adds how a .docx or an .epub numbers its headings: pandoc's
-// --number-sections when the document asks, pandoc-crossref's for a thesis.
+// --number-sections when the document asks, pandoc-crossref's for a thesis
+// or a document that labels.
 func numberingArgs(p *prepared, args []string, epub bool) ([]string, error) {
-	if p.style == tex.Thesis {
-		more, err := reflowArgs(p.work, p.d.Meta.Lang, epub)
+	if p.xref {
+		thesis := p.style == tex.Thesis
+		more, err := reflowArgs(p.work, p.d.Meta.Lang, epub, thesis, thesis || p.d.Meta.NumberSections)
 		return append(args, more...), err
 	}
 	if p.d.Meta.NumberSections {
@@ -867,13 +874,13 @@ func numberingArgs(p *prepared, args []string, epub bool) ([]string, error) {
 	return args, nil
 }
 
-// reflowProblems stops a .docx or an .epub on a citation or, in a thesis, a
-// cross-reference that leads nowhere.
-func reflowProblems(m doc.Meta, pandocOut string) error {
-	if err := citationProblems(m, pandocOut, "document"); err != nil {
+// reflowProblems stops a .docx or an .epub on a citation or, where
+// pandoc-crossref numbers, a cross-reference that leads nowhere.
+func reflowProblems(m doc.Meta, pandocOut string, xref bool) error {
+	if err := citationProblems(m, pandocOut, "document", xref); err != nil {
 		return err
 	}
-	if m.Options.Thesis != nil {
+	if xref {
 		return crossrefMisses(pandocOut)
 	}
 	return nil

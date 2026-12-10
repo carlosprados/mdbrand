@@ -146,7 +146,7 @@ Export it as SVG, which mdbrand sizes like a figure, or as PNG`, o.Input, pic[1]
 	if err != nil {
 		return err
 	}
-	if err := reflowProblems(d.Meta, pandocOut); err != nil {
+	if err := reflowProblems(d.Meta, pandocOut, p.xref); err != nil {
 		return err
 	}
 	if err := filterProblems(pandocOut, b); err != nil {
@@ -167,7 +167,7 @@ Export it as SVG, which mdbrand sizes like a figure, or as PNG`, o.Input, pic[1]
 		return err
 	}
 	fixed, warns, err := docx.Repair(raw, docx.Fix{
-		Look: look, Labels: docx.LabelsFor(d.Meta.Lang), TOC: meta.TOC || thesis, Numbered: thesis, KeepRows: tex.TableKeep,
+		Look: look, Labels: docx.LabelsFor(d.Meta.Lang), TOC: meta.TOC || thesis, Numbered: p.xref, KeepRows: tex.TableKeep,
 	})
 	if err != nil {
 		return err

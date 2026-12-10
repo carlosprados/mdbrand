@@ -264,8 +264,17 @@ the list lands where the document puts `::: {#refs}` (under a `# Referencias
 against the document. A missing `.bib` or a key with no entry stops the build:
 pandoc alone exits 0 and prints `(key?)` in the middle of a sentence. Entries
 may instead sit in the front matter under `references:`. A `[@key]` with
-neither stops the build too — and `[@fig:x]` is not a cross-reference here:
-mdbrand does not number figures, so write "Figure 3".
+neither stops the build too.
+
+`[@fig:x]` is a cross-reference, not a citation. In a report, note or thesis,
+label a figure `![…](x.d2){#fig:x}` (a fenced one: ```` ```d2 #fig:x caption="…" ````),
+a table `: Caption {#tbl:x}` under it, an equation `$$…$$ {#eq:x}`, a numbered
+heading `{#sec:x}`; `[@fig:x]` then prints "figure 1" in the PDF, the .docx
+and the .epub, on either engine. Only a labelled equation is numbered: a
+hand-written `\qquad (3)` stays as written. pandoc-crossref does the
+numbering (`mdbrand doctor`); Typst's PDF needs none. A reference to a label
+nothing carries stops the build. A deck or a letter does not number: write
+"Figure 3".
 
 ## Diagrams and charts
 
@@ -485,7 +494,7 @@ and stays so; choose Typst per document. What changes for the author:
 - Raw LaTeX (`\textcolor{…}`, `\vspace`) stops the build, since Typst
   cannot set it. A `\newpage` on a line of its own breaks the page, as in
   XeLaTeX. Write it in Markdown; a cross-reference is `[@fig:x]`,
-  `[@tbl:x]`, `[@sec:x]` on a `{#fig:x}` label, as in a thesis.
+  `[@tbl:x]`, `[@eq:x]`, `[@sec:x]` on a `{#fig:x}` label, as on XeLaTeX.
 - `pdf_standard: [a-2b, ua-1]` (in the document or the bundle) makes Typst
   write a conforming PDF/A or PDF/UA and refuse one that would not conform.
   Under PDF/UA every picture needs a description — `![A map of the

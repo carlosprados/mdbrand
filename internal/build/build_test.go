@@ -94,7 +94,7 @@ func TestMissingCitations(t *testing.T) {
 // matter has a source, and one that cites nothing has nothing to stop.
 func TestCitationProblemsWithoutASource(t *testing.T) {
 	out := "MDBRAND-CITE knuth1984\nMDBRAND-CITE fig:arq\nMDBRAND-CITE knuth1984\n"
-	err := citationProblems(doc.Meta{}, out, "PDF")
+	err := citationProblems(doc.Meta{}, out, "PDF", false)
 	if err == nil {
 		t.Fatal("citations with no bibliography passed")
 	}
@@ -103,11 +103,16 @@ func TestCitationProblemsWithoutASource(t *testing.T) {
 			t.Errorf("message lacks %q:\n%s", want, err)
 		}
 	}
-	if err := citationProblems(doc.Meta{References: []any{map[string]any{"id": "knuth1984"}}}, out, "PDF"); err != nil {
+	if err := citationProblems(doc.Meta{References: []any{map[string]any{"id": "knuth1984"}}}, out, "PDF", false); err != nil {
 		t.Errorf("references in the front matter are a source: %v", err)
 	}
-	if err := citationProblems(doc.Meta{}, "[WARNING] something else\n", "PDF"); err != nil {
+	if err := citationProblems(doc.Meta{}, "[WARNING] something else\n", "PDF", false); err != nil {
 		t.Errorf("a document that cites nothing must pass: %v", err)
+	}
+	// Where pandoc-crossref runs, @fig:arq is its reference, not a citation.
+	err = citationProblems(doc.Meta{}, out, "PDF", true)
+	if err == nil || !strings.Contains(err.Error(), "1 citation(s)") || strings.Contains(err.Error(), "fig:arq") {
+		t.Errorf("with crossref, only knuth1984 is a citation: %v", err)
 	}
 }
 

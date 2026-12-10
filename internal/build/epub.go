@@ -94,7 +94,7 @@ Export it as SVG, which mdbrand sizes like a figure, or as PNG`, o.Input, pic[1]
 	if err != nil {
 		return err
 	}
-	if err := reflowProblems(d.Meta, pandocOut); err != nil {
+	if err := reflowProblems(d.Meta, pandocOut, p.xref); err != nil {
 		return err
 	}
 	if err := filterProblems(pandocOut, b); err != nil {

@@ -126,7 +126,15 @@ what turns them on (or the entries themselves, under references:):
 Those paths resolve against the document, not the working directory, and one
 that is not there stops the build by name instead of shipping a PDF full of
 [@key?]. A [@key] in a document with neither stops it too: pandoc would print
-it as written. So does a link to an anchor nothing carries — [x](#setup) beside
+it as written.
+
+[@fig:x] is a cross-reference to a label, not a citation: {#fig:x} on a
+figure (on a fence: d2 #fig:x caption="…"), ": Caption {#tbl:x}" under a
+table, "$$…$$ {#eq:x}" on an equation, {#sec:x} on a numbered heading. A
+report, note or thesis numbers them in every output — pandoc-crossref does,
+but for Typst's PDF — and only a labelled equation takes a number. A
+reference to a label nothing carries stops the build. So does a link to an
+anchor nothing carries — [x](#setup) beside
 a heading "Set-up", whose anchor is #set-up — named with the nearest that
 exists, and a raw \ref or \cite that would print "??". A table row taller than a
 page stops it too: a row cannot break, and LaTeX would cut it at the foot.

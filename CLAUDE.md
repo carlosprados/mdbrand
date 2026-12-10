@@ -522,8 +522,15 @@ Do not relax one without understanding what it cost.
     since pandoc 3.1 wrote label="A" into the .epub's HTML and epubcheck
     refused it —, Repair leaves the captions alone,
     and an .epub's numbers are not links.
+    A report or a note was left out: XeLaTeX printed "{#eq:x}" beside its
+    formula, and under Typst the PDF numbered while the .docx and .epub
+    printed "See @fig:a.", exit 0. One that labels or refers to a figure,
+    table, equation or section (`labelsCrossref`) runs pandoc-crossref as a
+    thesis does, through the document rather than by chapter; one without a
+    label does not, and its outputs keep every byte.
     → `internal/build/thesis_test.go`, `internal/brand/thesis_test.go`,
-    `testdata/thesis.md`, `traps/thesis-*.md`.
+    `testdata/thesis.md`, `traps/thesis-*.md`, `testdata/crossref.md`,
+    `traps/crossref-missing.md`.
 
 28. **Typst is a second engine, chosen per document, and held to the
     first's checks.** `engine: typst` (flag > front matter > configuration,
