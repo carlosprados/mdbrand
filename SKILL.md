@@ -139,8 +139,8 @@ Under 45 mm of room the build stops — shorten the title or subtitle. The
 - `slides` — a 16:9 beamer deck. See *Slides*.
 - `thesis` — a UPM doctoral thesis: the template's three fixed pages, roman
   then arabic numbers, lists, lettered appendices, a Resumen and an Abstract
-  checked against the UPM's 4000 characters of plain text. See *A doctoral thesis*
-  in the README. Chapters in files of their own (`mdbrand.thesis.chapters:
+  checked against the UPM's 4000 characters of plain text. See `manual/thesis.md`
+  in the repository. Chapters in files of their own (`mdbrand.thesis.chapters:
   capitulos`), one `#` each. Start from `mdbrand example tesis`; without a
   bundle, `mdbrand.thesis.university` and `centre` name the school. Cross-references via pandoc-crossref (required,
   built for the running pandoc — except for the PDF under `engine: typst`,

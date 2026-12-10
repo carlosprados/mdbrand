@@ -748,7 +748,11 @@ XeLaTeX fixtures assert on 3.1.3 — with one whose Typst writer works.
 A user-visible change usually touches several places, and forgetting one is the
 common failure:
 
-- **README.md** — for people installing and using it.
+- **README.md** — for people installing and using it: install, the first
+  build, commands, styles, configuration. The reference is **`manual/`**, a
+  page per subject; a feature's prose goes in its subject's page, and a new
+  subject gets a row in the README's Reference table. The README once held it
+  all, 1,700 lines repeating `--help`, and that is where it went stale.
 - **SKILL.md** — for agents. It is embedded in the binary, so a release ships
   it; re-run `mdbrand skill install --force` after upgrading a copy.
 - **`--help` text** — treated as the manual, both for humans and for agents
