@@ -23,7 +23,7 @@ import (
 func checkTextLayer(work, pdf, source string, heads []printedHeading, tocDepth int, rep *Report) error {
 	if !run.Have("pdftotext") {
 		rep.Warnings = append(rep.Warnings,
-			"pdftotext is not installed, so the PDF's text layer was not checked for unreadable characters (mdbrand doctor)")
+			"pdftotext is not installed, so the PDF was not read back: its text layer, its headings and the page feet were not checked (mdbrand doctor)")
 		return nil
 	}
 	out, err := run.Stdout(work, "pdftotext", "-enc", "UTF-8", pdf, "-")

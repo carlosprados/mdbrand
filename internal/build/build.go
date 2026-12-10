@@ -332,11 +332,16 @@ func toolsFor(formats []string, engine string) []string {
 	for _, f := range formats {
 		for _, t := range tools[f] {
 			// Typst typesets what xelatex would: TeX Live need not be there.
+			// Its PDF is read back for the faces and the measure, which
+			// failed with exit 3 halfway through a build without poppler.
+			need := []string{t}
 			if t == "xelatex" && engine == EngineTypst {
-				t = "typst"
+				need = []string{"typst", "pdffonts", "pdftotext"}
 			}
-			if !slices.Contains(out, t) {
-				out = append(out, t)
+			for _, n := range need {
+				if !slices.Contains(out, n) {
+					out = append(out, n)
+				}
 			}
 		}
 	}

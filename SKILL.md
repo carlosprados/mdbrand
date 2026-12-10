@@ -597,19 +597,28 @@ sheet is cut there, and fails the build naming the word: write a URL as
 `mdbrand doctor` checks all of these and prints, for anything missing, the
 install command and the project's page.
 
-- Always: [pandoc](https://pandoc.org), XeLaTeX from
-  [TeX Live](https://tug.org/texlive/) (beamer and pgf for decks), and
+- Always: [pandoc](https://pandoc.org) and
   [rsvg-convert](https://gitlab.gnome.org/GNOME/librsvg), 2.41 or later: 2.40,
   the usual Windows build, prints d2's masks as black boxes and the build stops
   (exit 3). On Windows take MSYS2's: `pacman -S mingw-w64-x86_64-librsvg`.
+- A PDF with `engine: latex` (the default): XeLaTeX from
+  [TeX Live](https://tug.org/texlive/), beamer and pgf for decks.
 - Documents with figures: [d2](https://d2lang.com) for diagrams;
   [vega-cli](https://github.com/vega/vega/tree/main/packages/vega-cli) and
   vega-lite for charts — 6.4.0 or later in a decimal-comma language.
 - `engine: typst` only: [typst](https://github.com/typst/typst/releases)
   in place of XeLaTeX (`cargo install --locked typst-cli`, `brew install typst`),
-  and pandoc 3.7 or later — an older one stops the build (exit 3).
-- Recommended: `pdftotext` from [poppler](https://poppler.freedesktop.org/),
-  which reads each PDF back to check its text layer.
+  pandoc 3.7 or later, and `pdffonts` and `pdftotext` from
+  [poppler](https://poppler.freedesktop.org/) (`apt install poppler-utils`),
+  which read Typst's PDF back; any of them missing stops the build (exit 3).
+- A thesis, or a document that labels `{#fig:x}`, built as a .docx, an .epub
+  or XeLaTeX's PDF: [pandoc-crossref](https://github.com/lierdakil/pandoc-crossref/releases),
+  the release built for your pandoc — missing or mismatched stops (exit 3).
+- Recommended under XeLaTeX: `pdftotext` (poppler), which reads each PDF back
+  for its text layer, its headings and the page feet; without it the build
+  warns that none of that was checked.
+- `--to pptx`: LibreOffice (`soffice`) for the overflow estimate, else a
+  warning. `mdbrand audit`: `mutool` (mupdf-tools).
 - Fonts: the bundle's body face, found through fontconfig. A named bundle whose
   face is absent stops the build (exit 3); `brand: none` falls back to Latin
   Modern and builds on a bare machine.
