@@ -527,10 +527,12 @@ Do not relax one without understanding what it cost.
     printed "See @fig:a.", exit 0. One that labels or refers to a figure,
     table, equation or section (`labelsCrossref`) runs pandoc-crossref as a
     thesis does, through the document rather than by chapter; one without a
-    label does not, and its outputs keep every byte.
+    label does not, and its outputs keep every byte. A deck and a letter
+    number nothing, and `{#eq:x}` printed beside the formula on a slide, in a
+    letter and in the .pptx: it stops them by line (`unnumberedLabels`).
     → `internal/build/thesis_test.go`, `internal/brand/thesis_test.go`,
     `testdata/thesis.md`, `traps/thesis-*.md`, `testdata/crossref.md`,
-    `traps/crossref-missing.md`.
+    `traps/crossref-missing.md`, `traps/slide-eq-label.md`.
 
 28. **Typst is a second engine, chosen per document, and held to the
     first's checks.** `engine: typst` (flag > front matter > configuration,

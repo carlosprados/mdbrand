@@ -1370,6 +1370,8 @@ traps=(
 	"cite-no-source.md|fail|1 citation(s) but nothing to cite them from"
 	"cite-no-source.md|fail|1 citation(s) but nothing to cite them from|--to docx --brand none"
 	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope"
+	"slide-eq-label.md|fail|line 15: {#eq:energy} labels an equation, and a deck numbers none"
+	"slide-eq-label.md|fail|labels an equation, and a letter numbers none|--style letter"
 	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope|--to docx --brand none"
 	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope|--to epub --brand none"
 	"dead-anchor.md|fail|#setup — did you mean #set-up?"

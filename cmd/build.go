@@ -133,7 +133,8 @@ figure (on a fence: d2 #fig:x caption="…"), ": Caption {#tbl:x}" under a
 table, "$$…$$ {#eq:x}" on an equation, {#sec:x} on a numbered heading. A
 report, note or thesis numbers them in every output — pandoc-crossref does,
 but for Typst's PDF — and only a labelled equation takes a number. A
-reference to a label nothing carries stops the build. So does a link to an
+reference to a label nothing carries stops the build, and so does {#eq:x} in
+a deck or a letter, which number nothing. So does a link to an
 anchor nothing carries — [x](#setup) beside
 a heading "Set-up", whose anchor is #set-up — named with the nearest that
 exists, and a raw \ref or \cite that would print "??". A table row taller than a
