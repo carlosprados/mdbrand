@@ -217,8 +217,14 @@ Do not relax one without understanding what it cost.
     Latin Modern Math has no ▴ and a body face may lack ▲. spans.lua writes
     nothing for LaTeX outside the block: a beamer frame reads its body as an
     argument, where a macro's `#1` stopped the build.
+    mdlive's ```` ```scene ````, ```` ```terminal ```` and ```` ```vegalite
+    steps=N ```` printed as their YAML, as a paragraph and at their first
+    step, exit 0. A scene's D2 is a figure like a d2 fence's, drawn with
+    `--target ''` (a diagram with layers was a directory of SVGs, the one
+    asked for absent); a terminal fence loses its info string; a stepped
+    chart's param `step` is set to N, and a mismatch stops as mdlive's does.
     → `internal/data/*_test.go`, `internal/fig/vega_test.go`,
-    `testdata/data.md`, `testdata/kpi.md`, `traps/kpi-*.md`, `testdata/literal-chars.md`, and `testdata/traps/unknown-data-key.md`,
+    `testdata/data.md`, `testdata/kpi.md`, `traps/kpi-*.md`, `testdata/scenes.md`, `traps/scene-empty.md`, `traps/chart-steps-no-param.md`, `testdata/literal-chars.md`, and `testdata/traps/unknown-data-key.md`,
     `table-typo.md`, `chart-mixed-data.md`.
 
 14. **No page break leaves fewer than `tex.TableKeep` rows of a table on

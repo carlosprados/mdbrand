@@ -138,3 +138,25 @@ brand amplia · style report · measure 160.0 mm · text band 8.0–12.0 pt · m
 arquitectura.d2               37.7 × 62.8   mm   text 12.0 pt
 latencia.vl.json             126.7 × 60.2   mm   text 12.0 pt
 ```
+
+## mdlive's scenes, terminals and stepped charts
+
+[mdlive](https://github.com/carlosprados/mdlive) presents the same Markdown as a
+page, where a diagram, a console session or a chart is told one click at a
+time. mdbrand prints each at rest, so the talk and its PDF come from one
+source:
+
+- **```` ```scene ````** — the body is YAML: `d2: |` with the diagram, or
+  `diagram: path.d2`, and the `steps:` mdlive clicks through. The diagram is
+  drawn and sized like any `d2` fence, with its `caption=` and its label
+  (`{#fig:x}`, numbered in a report or note); the steps are not printed, and
+  a `board:` they switch to is not drawn: the PDF has the root board. A scene
+  with neither `d2:` nor `diagram:`, or both, stops the build by its line.
+- **```` ```terminal ````** — a session, commands after the prompt and their
+  output below, prints as a code listing; `title=` and `prompt=` are mdlive's.
+- **```` ```vegalite steps=N ````**, or `{steps=N}` after a linked spec —
+  the spec declares a param named `step` (0 at first, N after the last
+  click), and mdbrand sets it to N, so the chart prints as the talk ends. A
+  `steps=N` without the param, or the param without `steps=N`, stops the
+  build: the clicks would change nothing.
+

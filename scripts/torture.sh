@@ -657,6 +657,37 @@ if [ $status -eq 0 ]; then
 	done
 fi
 
+# scenes: mdlive's ```scene, ```terminal and ```vegalite steps=N printed as
+# their YAML, as a paragraph, and at their first step, exit 0. The PDF is
+# each at rest: the diagram's root board, the session as a listing, the
+# chart at its last step (the bar "Qthree" appears only at step 2).
+echo
+echo "testdata/scenes.md — mdlive's scenes, terminals and stepped charts print at rest"
+out="$("$bin" build "$root/testdata/scenes.md" --to pdf,docx,epub -o "$work/scenes.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+if [ $status -eq 0 ]; then
+	t="$(pdftotext "$work/scenes.pdf" - | tr '\n' ' ')"
+	for want in 'As figure 1 draws' Firewall Sensor Office 'PS> mdbrand build' Qthree; do
+		if has -F "$want" <<<"$t"; then ok "the PDF prints \"$want\""; else bad "the PDF lacks \"$want\""; fi
+	done
+	if has -E 'steps:|packet:|Branchlayer|title=' <<<"$t"; then
+		bad "the PDF prints a scene's YAML, a layer or a fence's attributes: $(grep -oE '.{0,20}(steps:|packet:|Branchlayer|title=).{0,20}' <<<"$t" | head -2)"
+	else
+		ok "no steps, layer or attribute printed"
+	fi
+	for f in scenes.docx scenes.epub; do
+		t="$(pandoc "$work/$f" -t plain | tr '\n' ' ' | sed 's/\xc2\xa0/ /g')"
+		if has -F 'As figure 1 draws' <<<"$t" && has -F 'PS> mdbrand build' <<<"$t" && ! has -E 'steps:|packet:' <<<"$t"; then
+			ok "$f: the scene is a numbered figure and the session a listing"
+		else
+			bad "$f: scene or terminal not as in the PDF"
+		fi
+	done
+fi
+
 # headings: a heading whose first paragraph is one line long sat at the foot
 # of a page with that line, the rest overleaf. Each must share its page with
 # the start of its second paragraph.
@@ -1373,6 +1404,8 @@ traps=(
 	"slide-eq-label.md|fail|line 15: {#eq:energy} labels an equation, and a deck numbers none"
 	"crossref-no-caption.md|fail|line 9: figure #fig:flow has no caption"
 	"crossref-picture-no-caption.md|fail|line 9: figure #fig:photo has no caption"
+	"scene-empty.md|fail|line 9: the scene draws nothing"
+	"chart-steps-no-param.md|fail|has steps=2 and no param named step, so its clicks would change nothing"
 	"slide-eq-label.md|fail|labels an equation, and a letter numbers none|--style letter"
 	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope|--to docx --brand none"
 	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope|--to epub --brand none"
