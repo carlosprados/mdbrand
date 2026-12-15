@@ -147,13 +147,13 @@ time. mdbrand prints each at rest, so the talk and its PDF come from one
 source:
 
 - **```` ```scene ````** — the body is YAML: `d2: |` with the diagram, or
-  `diagram: path.d2`, and the `steps:` mdlive clicks through. The diagram is
+  `diagram: path.d2`, the `steps:` mdlive clicks through and their `speed:`. The diagram is
   drawn and sized like any `d2` fence, with its `caption=` and its label
   (`{#fig:x}`, numbered in a report or note); the steps are not printed, and
   a `board:` they switch to is not drawn: the PDF has the root board. A scene
   with neither `d2:` nor `diagram:`, or both, stops the build by its line.
 - **```` ```terminal ````** — a session, commands after the prompt and their
-  output below, prints as a code listing; `title=` and `prompt=` are mdlive's.
+  output below, prints as a code listing; `title=`, `prompt=` and `speed=` are mdlive's.
 - **```` ```vegalite steps=N ````**, or `{steps=N}` after a linked spec —
   the spec declares a param named `step` (0 at first, N after the last
   click), and mdbrand sets it to N, so the chart prints as the talk ends. A

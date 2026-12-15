@@ -13,12 +13,14 @@ import (
 
 // scene is the body of mdlive's ```scene block: a D2 diagram, inline or in
 // a file, and the steps a talk clicks through. The PDF is the scene at rest,
-// so only the diagram is read; the steps are mdlive's, and are not checked
-// here beyond being there.
+// so only the diagram is read; the steps and the animation's speed are
+// mdlive's, and are not checked here beyond being there. A key mdlive adds
+// stops the build until it is listed: v0.4.12's speed did.
 type scene struct {
 	D2      string    `yaml:"d2"`
 	Diagram string    `yaml:"diagram"`
 	Steps   yaml.Node `yaml:"steps"`
+	Speed   yaml.Node `yaml:"speed"`
 }
 
 // sceneSource writes or finds the D2 a scene draws. A block printed as its
