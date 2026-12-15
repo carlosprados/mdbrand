@@ -673,14 +673,14 @@ if [ $status -eq 0 ]; then
 	for want in 'As figure 1 draws' Firewall Sensor Office 'PS> mdbrand build' Qthree; do
 		if has -F "$want" <<<"$t"; then ok "the PDF prints \"$want\""; else bad "the PDF lacks \"$want\""; fi
 	done
-	if has -E 'steps:|packet:|Branchlayer|title=' <<<"$t"; then
-		bad "the PDF prints a scene's YAML, a layer or a fence's attributes: $(grep -oE '.{0,20}(steps:|packet:|Branchlayer|title=).{0,20}' <<<"$t" | head -2)"
+	if has -E 'steps:|packet:|Branchlayer|title=|speed' <<<"$t"; then
+		bad "the PDF prints a scene's YAML, a layer or a fence's attributes: $(grep -oE '.{0,20}(steps:|packet:|Branchlayer|title=|speed).{0,20}' <<<"$t" | head -2)"
 	else
 		ok "no steps, layer or attribute printed"
 	fi
 	for f in scenes.docx scenes.epub; do
 		t="$(pandoc "$work/$f" -t plain | tr '\n' ' ' | sed 's/\xc2\xa0/ /g')"
-		if has -F 'As figure 1 draws' <<<"$t" && has -F 'PS> mdbrand build' <<<"$t" && ! has -E 'steps:|packet:' <<<"$t"; then
+		if has -F 'As figure 1 draws' <<<"$t" && has -F 'PS> mdbrand build' <<<"$t" && ! has -E 'steps:|packet:|speed' <<<"$t"; then
 			ok "$f: the scene is a numbered figure and the session a listing"
 		else
 			bad "$f: scene or terminal not as in the PDF"

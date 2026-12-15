@@ -302,7 +302,7 @@ page and its PDF; the PDF is each at rest:
 
 - ```` ```scene caption="…" {#fig:x} ```` — its YAML's `d2: |` or
   `diagram: x.d2` is drawn as a `d2` fence would be, the root board only;
-  `steps:` is mdlive's and is not printed. One with neither stops the build.
+  `steps:` and `speed:` are mdlive's and are not printed. One with neither stops the build.
 - ```` ```terminal title="…" prompt="PS>" ```` — the session prints as a
   listing; the attributes are mdlive's.
 - ```` ```vegalite steps=N ```` (or `{steps=N}` after a link) — the spec's

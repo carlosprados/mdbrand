@@ -14,8 +14,10 @@ d2: |
   fw: Firewall
   api: API
   client -> fw -> api
+speed: 0.8
 steps:
   - packet: {path: [client, fw, api], label: "GET", outcome: ok}
+    speed: 0.5
     say: "The request arrives"
   - state: {api: degraded}
 ```
@@ -43,7 +45,7 @@ steps:
   - board: after
 ```
 
-```terminal title="demo" prompt="PS>"
+```terminal title="demo" prompt="PS>" speed=0.7
 PS> mdbrand build report.md
 report.pdf  (3 pages)
 ```
