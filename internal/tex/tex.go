@@ -138,6 +138,10 @@ type Data struct {
 
 	TOC bool // toc: true; widens the table of contents' number boxes
 
+	// FigureName and TableName are the captions' words in a language
+	// beyond Spanish and English; "" for those two, whose .tex stays as it was.
+	FigureName, TableName string
+
 	DisplayFont       bool
 	DisplayRegularDir string
 	DisplayRegular    string

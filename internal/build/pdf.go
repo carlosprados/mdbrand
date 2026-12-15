@@ -78,6 +78,9 @@ func renderPDF(p *prepared, out string, inputs *[]string) error {
 		Signature:               d.Meta.Options.Signature,
 	}
 	data.Thesis = thesisPg
+	if w, other := wordsFor(d.Meta.Lang); other {
+		data.FigureName, data.TableName = w.FigCap, w.TblCap
+	}
 	if s := d.Meta.Options.Signature; s != "" {
 		data.SignatureLines = strings.Split(s, "\n")
 	}

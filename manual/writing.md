@@ -113,8 +113,21 @@ a -> b
 A report, a note and a thesis number what is labelled — `{#fig:x}` on a
 figure, `{#tbl:x}` on a table's caption, `{#eq:x}` after a display formula,
 `{#sec:x}` on a numbered heading — and `[@fig:x]` or `@fig:x` prints "figure 1"
-("figura 1" in Spanish) in the PDF, the `.docx` and the `.epub`, on either
-engine. Only a labelled formula is numbered, as in LaTeX: a hand-written
+in the PDF, the `.docx` and the `.epub`, on either engine, and the caption
+"Figure 1:". In the document's `lang`:
+
+| lang | in the text | caption |
+|---|---|---|
+| en | figure, table, equation, section | Figure, Table |
+| es | figura, tabla, ecuación, sección | Figura, Tabla |
+| de | Abbildung, Tabelle, Gleichung, Abschnitt | Abbildung, Tabelle |
+| fr | figure, tableau, équation, section | Figure, Tableau |
+| it | figura, tabella, equazione, sezione | Figura, Tabella |
+| pt | figura, tabela, equação, secção (pt-BR: seção) | Figura, Tabela |
+| ca | figura, taula, equació, secció | Figura, Taula |
+| nl | figuur, tabel, vergelijking, sectie | Figuur, Tabel |
+
+Any other language prints the Spanish words. Only a labelled formula is numbered, as in LaTeX: a hand-written
 `\qquad (3)` stays as it is. The numbers come from
 [pandoc-crossref](https://github.com/lierdakil/pandoc-crossref), the release
 built for your pandoc; Typst's PDF numbers by itself. A document without a

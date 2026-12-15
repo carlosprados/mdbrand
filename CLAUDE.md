@@ -538,9 +538,15 @@ Do not relax one without understanding what it cost.
     letter and in the .pptx: it stops them by line (`unnumberedLabels`). A
     labelled figure without a caption is not numbered, and the build stopped
     naming the reference as leading nowhere; it stops naming the figure.
+    Every language but English printed the Spanish words — a German report
+    read "Wie figura 1 zeigt" on both engines, its captions "Figure 1:" in
+    XeLaTeX, where babel loads "nil" in silence without German's files, and
+    Typst's own "Fig. 1" in French. `refWordsByLang` holds each language's
+    words for crossref's prefixes, typst.lua and both engines' captions;
+    the captions are set only beyond es and en, whose .tex keeps its bytes.
     → `internal/build/thesis_test.go`, `internal/brand/thesis_test.go`,
     `testdata/thesis.md`, `traps/thesis-*.md`, `testdata/crossref.md`,
-    `traps/crossref-missing.md`, `traps/slide-eq-label.md`, `traps/crossref-no-caption.md`, `traps/crossref-picture-no-caption.md`.
+    `traps/crossref-missing.md`, `traps/slide-eq-label.md`, `traps/crossref-no-caption.md`, `traps/crossref-picture-no-caption.md`, `testdata/crossref-de.md`, `internal/build/refwords_test.go`.
 
 28. **Typst is a second engine, chosen per document, and held to the
     first's checks.** `engine: typst` (flag > front matter > configuration,

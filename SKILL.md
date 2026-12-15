@@ -270,7 +270,8 @@ neither stops the build too.
 label a figure `![Caption](x.d2){#fig:x}` (a fenced one: ```` ```d2 #fig:x caption="…" ````; no caption, no number, and the build stops),
 a table `: Caption {#tbl:x}` under it, an equation `$$…$$ {#eq:x}`, a numbered
 heading `{#sec:x}`; `[@fig:x]` then prints "figure 1" in the PDF, the .docx
-and the .epub, on either engine. Only a labelled equation is numbered: a
+and the .epub, on either engine, in the document's `lang` (en, es, de, fr,
+it, pt, ca, nl; "Abbildung 1" in German). Only a labelled equation is numbered: a
 hand-written `\qquad (3)` stays as written. pandoc-crossref does the
 numbering (`mdbrand doctor`); Typst's PDF needs none. A reference to a label
 nothing carries stops the build. A deck or a letter does not number: write

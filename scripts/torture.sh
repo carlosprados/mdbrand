@@ -657,6 +657,31 @@ if [ $status -eq 0 ]; then
 	done
 fi
 
+# Every language but English printed Spanish references, "Wie figura 1
+# zeigt", and XeLaTeX English captions where babel lacked German, exit 0.
+echo
+echo "testdata/crossref-de.md — a German document's references and captions are German"
+out="$("$bin" build "$root/testdata/crossref-de.md" --to pdf,docx,epub -o "$work/crossref-de.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+if [ $status -eq 0 ]; then
+	for f in crossref-de.pdf crossref-de.docx crossref-de.epub; do
+		case $f in
+			*.pdf) t="$(pdftotext "$work/$f" - | tr '\n' ' ')" ;;
+			*) t="$(pandoc "$work/$f" -t plain | tr '\n' ' ' | sed 's/\xc2\xa0/ /g')" ;;
+		esac
+		if has -F 'Wie Abbildung 1 zeigt, folgt das Ergebnis in Tabelle 1 aus Gleichung 1' <<<"$t" &&
+			has -F 'Abbildung 1: Ein Ablauf' <<<"$t" && has -F 'Tabelle 1: Größen' <<<"$t" &&
+			! has -E 'figura|tabla|ecuación|Figure 1|Table 1' <<<"$t"; then
+			ok "$f: Abbildung 1, Tabelle 1, Gleichung 1, in the text and the captions"
+		else
+			bad "$f: not German: $(grep -oE '.{0,20}(figura|tabla|ecuación|Figure 1|Table 1).{0,20}' <<<"$t" | head -2)"
+		fi
+	done
+fi
+
 # scenes: mdlive's ```scene, ```terminal and ```vegalite steps=N printed as
 # their YAML, as a paragraph, and at their first step, exit 0. The PDF is
 # each at rest: the diagram's root board, the session as a listing, the
