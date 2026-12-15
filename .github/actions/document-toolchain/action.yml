@@ -23,7 +23,11 @@ runs:
         # back, and is what --to pptx estimates a slide's overflow with.
         # epubcheck validates every .epub; Ubuntu's is 4.2, and this machine's
         # 5.2, so the fixtures pass under both.
+        # texlive-lang-spanish is babel's Spanish: without it babel loads
+        # "nil", and the Spanish fixtures were set with no hyphenation, in
+        # silence, until mdbrand warned of it.
         sudo apt-get install -y --no-install-recommends \
+          texlive-lang-spanish \
           libreoffice-writer-nogui \
           libreoffice-impress-nogui \
           epubcheck \
