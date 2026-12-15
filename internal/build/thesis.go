@@ -641,23 +641,16 @@ func thesisArgs(work, lang string) ([]string, error) {
 // the document elsewhere, and the words it prints before a number. In the
 // PDF LaTeX numbers them; the words are crossref's.
 func crossrefMeta(lang string, chapters bool) string {
-	words := `figureTitle: Figura
-tableTitle: Tabla
-figPrefix: [figura, figuras]
-tblPrefix: [tabla, tablas]
-eqnPrefix: [ecuación, ecuaciones]
-secPrefix: [sección, secciones]
-`
-	if strings.HasPrefix(strings.ToLower(lang), "en") {
-		words = `figureTitle: Figure
-tableTitle: Table
-figPrefix: [figure, figures]
-tblPrefix: [table, tables]
-eqnPrefix: [equation, equations]
-secPrefix: [section, sections]
-`
-	}
-	return words + fmt.Sprintf("chapters: %t\nlinkReferences: true\n", chapters)
+	w, _ := wordsFor(lang)
+	return fmt.Sprintf(`figureTitle: %s
+tableTitle: %s
+figPrefix: [%s, %s]
+tblPrefix: [%s, %s]
+eqnPrefix: [%s, %s]
+secPrefix: [%s, %s]
+chapters: %t
+linkReferences: true
+`, w.FigCap, w.TblCap, w.Fig, w.Figs, w.Tbl, w.Tbls, w.Eq, w.Eqs, w.Sec, w.Secs, chapters)
 }
 
 var (

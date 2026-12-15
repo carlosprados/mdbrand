@@ -224,6 +224,13 @@
 \ifdefined\captionsspanish
   \addto\captionsspanish{\renewcommand{\tablename}{Tabla}\renewcommand{\listtablename}{Índice de tablas}}%
 \fi
+{{- if .FigureName}}
+
+% Captions in any other language: babel names them only where TeX has that
+% language's files, and loads "nil" in silence where it does not — a German
+% report printed "Figure 1:". Set after babel's own hook, so it wins either way.
+\AtBeginDocument{\renewcommand{\figurename}{ {{- texEscape .FigureName -}} }\renewcommand{\tablename}{ {{- texEscape .TableName -}} }}
+{{- end}}
 {{- if eq .Style "thesis"}}{{template "thesisNames" .}}{{end}}
 {{- if .TOC}}
 

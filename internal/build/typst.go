@@ -340,10 +340,10 @@ func typstLua(d *doc.File, deck bool) []byte {
 	if !d.Meta.CitesFrom() {
 		luaFilter = bytes.Replace(luaFilter, []byte("local citeproc = true"), []byte("local citeproc = false"), 1)
 	}
-	if strings.HasPrefix(strings.ToLower(d.Meta.Lang), "en") {
+	if w, _ := wordsFor(d.Meta.Lang); w.Fig != "figura" || w.Tbl != "tabla" {
 		luaFilter = bytes.Replace(luaFilter,
 			[]byte(`{ fig = "figura", tbl = "tabla", eq = "ecuación", sec = "sección" }`),
-			[]byte(`{ fig = "figure", tbl = "table", eq = "equation", sec = "section" }`), 1)
+			fmt.Appendf(nil, `{ fig = %q, tbl = %q, eq = %q, sec = %q }`, w.Fig, w.Tbl, w.Eq, w.Sec), 1)
 	}
 	return luaFilter
 }
@@ -466,6 +466,7 @@ type typstData struct {
 	Credits                           []string
 	Funding                           string
 	EN                                bool
+	FigureName, TableName             string // a language's caption words beyond es and en; "" for those two
 }
 
 // typstMarks are a thesis's three turns in Typst: the contents and lists,
@@ -531,6 +532,9 @@ func typstBaseData(p *prepared, faces typstFaces) (typstData, error) {
 		LogoWidthHeader: b.Page.LogoWidthHeader, LogoCover: b.Page.LogoWidthCover, Logo2Cover: b.Page.LogoWidthCoverSecondary,
 		Report: p.style == "report", TOC: m.HasTOC(), TOCDepth: cmp.Or(m.TOCDepth, 3), TableKeep: tex.TableKeep,
 		Author: "[" + typstEscape(m.AuthorString()) + "]",
+	}
+	if w, other := wordsFor(lang); other {
+		td.FigureName, td.TableName = "["+typstEscape(w.FigCap)+"]", "["+typstEscape(w.TblCap)+"]"
 	}
 	ds, dsb, err := typstDisplayScale(faces)
 	if err != nil {
@@ -695,6 +699,12 @@ const typstTemplateSrc = `#let brand-primary = rgb("#[[.Primary]]")
 // below are its multiples, as article's \Large and \large are.
 #let body-size = [[.BodySize]]pt
 #set text(font: ([[.Body]],), size: body-size, lang: [[.Lang]], fallback: true)
+[[- if .FigureName]]
+// Captions in mdbrand's words, as pandoc-crossref's in XeLaTeX: Typst's own
+// French "Fig. 1" was not the PDF the other engine printed.
+#show figure.where(kind: image): set figure(supplement: [[.FigureName]])
+#show figure.where(kind: table): set figure(supplement: [[.TableName]])
+[[- end]]
 // Lines as XeLaTeX spaces them: each one's top edge is the baselineskip
 // above its baseline, so baselines stand 1.2em × linestretch apart whatever
 // the face's own heights, and paragraphs half a baselineskip further, as the
