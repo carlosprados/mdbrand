@@ -297,6 +297,18 @@ fails the build with the width that fits — leave it out unless you need it.
 To show a fence or a picture link as an example, put it inside code (a
 ````` ````markdown ````` fence, `~~~`, or a code span): there it prints as written.
 
+mdlive's click-by-click blocks build here too, so one source makes the talk's
+page and its PDF; the PDF is each at rest:
+
+- ```` ```scene caption="…" {#fig:x} ```` — its YAML's `d2: |` or
+  `diagram: x.d2` is drawn as a `d2` fence would be, the root board only;
+  `steps:` is mdlive's and is not printed. One with neither stops the build.
+- ```` ```terminal title="…" prompt="PS>" ```` — the session prints as a
+  listing; the attributes are mdlive's.
+- ```` ```vegalite steps=N ```` (or `{steps=N}` after a link) — the spec's
+  param `step` is set to N, so the chart prints at its last step. `steps=N`
+  without that param, or the param without `steps=N`, stops the build.
+
 - **Sizing is the tool's.** Each figure is placed at the widest size that fits
   the measure, keeps its labels inside the brand's `min_text_pt..max_text_pt`
   and stays under `max_height_mm`. When that is impossible the build fails with

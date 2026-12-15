@@ -384,7 +384,7 @@ type Fig struct {
 }
 
 var (
-	fenceRe = regexp.MustCompile(`^` + "```" + `+\s*(d2|vega|vegalite|vl)\b([^\n]*)$`)
+	fenceRe = regexp.MustCompile(`^` + "```" + `+\s*(d2|vega|vegalite|vl|scene)\b([^\n]*)$`)
 	// A path as written, bare or in <…> (which may hold spaces), and an
 	// optional title: a figure written either way was left to pandoc.
 	imgRe = regexp.MustCompile(`!\[([^\]]*)\]\((<[^>\n]+\.(?i:d2|vl\.json|vl\.yaml|vega\.json|svg)>|[^)\s<]+\.(?i:d2|vl\.json|vl\.yaml|vega\.json|svg))(?:\s+(?:"[^"]*"|'[^']*'))?\)(\{[^}]*\})?`)
@@ -399,7 +399,7 @@ var (
 )
 
 func normKind(k string) string {
-	if k == "d2" {
+	if k == "d2" || k == "scene" {
 		return "d2"
 	}
 	return "vega"
@@ -583,6 +583,9 @@ func (f *File) extractFenced(srcDir, baseDir string) (string, []*Fig, error) {
 	for i := 0; i < len(lines); i++ {
 		m := fenceRe.FindStringSubmatch(lines[i])
 		if m == nil {
+			if t := terminalFence(lines[i]); t != "" {
+				lines[i] = t
+			}
 			out = append(out, lines[i])
 			if code := otherFence(lines[i]); code != "" {
 				for i++; i < len(lines); i++ {
@@ -594,6 +597,7 @@ func (f *File) extractFenced(srcDir, baseDir string) (string, []*Fig, error) {
 			}
 			continue
 		}
+		start := i
 		fence := lines[i][:strings.IndexFunc(lines[i], func(r rune) bool { return r != '`' })]
 		var content []string
 		for i++; i < len(lines); i++ {
@@ -605,17 +609,25 @@ func (f *File) extractFenced(srcDir, baseDir string) (string, []*Fig, error) {
 		kind := normKind(m[1])
 		attrs := parseAttrs(m[2])
 		id := parseID(m[2])
-		ext := ".d2"
-		if kind == "vega" {
-			ext = ".vl.json"
-		}
 		idx := len(figs)
-		src := filepath.Join(srcDir, fmt.Sprintf("fig%02d%s", idx, ext))
-		if err := os.WriteFile(src, []byte(strings.Join(content, "\n")+"\n"), 0o644); err != nil {
-			return "", nil, err
+		src, dir, fenced := "", baseDir, true
+		if m[1] == "scene" {
+			var err error
+			if src, dir, fenced, err = sceneSource(content, f.BodyLine+start, f.Path, srcDir, baseDir, idx); err != nil {
+				return "", nil, err
+			}
+		} else {
+			ext := ".d2"
+			if kind == "vega" {
+				ext = ".vl.json"
+			}
+			src = filepath.Join(srcDir, fmt.Sprintf("fig%02d%s", idx, ext))
+			if err := os.WriteFile(src, []byte(strings.Join(content, "\n")+"\n"), 0o644); err != nil {
+				return "", nil, err
+			}
 		}
 		ph := fmt.Sprintf("@@MDBRAND_FIG_%d@@", idx)
-		figs = append(figs, &Fig{Kind: kind, SrcPath: src, BaseDir: baseDir, Caption: attrs["caption"], Attrs: attrs, ID: id, Placeholder: ph, Index: idx, Lang: f.Meta.Lang, Fenced: true})
+		figs = append(figs, &Fig{Kind: kind, SrcPath: src, BaseDir: dir, Caption: attrs["caption"], Attrs: attrs, ID: id, Placeholder: ph, Index: idx, Lang: f.Meta.Lang, Fenced: fenced})
 		out = append(out, ph)
 	}
 	return strings.Join(out, "\n"), figs, nil

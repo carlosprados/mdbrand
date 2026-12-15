@@ -59,6 +59,10 @@ func VegaSpec(f *doc.Fig, ds *Datasets) (spec []byte, refs []string, err error) 
 		}
 	}
 
+	if err := lastStep(v, f); err != nil {
+		return nil, nil, err
+	}
+
 	base := f.BaseDir
 	if base == "" {
 		base = filepath.Dir(f.SrcPath)
@@ -440,4 +444,37 @@ func narrowable(spec []byte) (width float64, known, ok bool) {
 		return w, true, true
 	}
 	return 0, false, false
+}
+
+// lastStep sets the spec's param "step" to the figure's steps=N: mdlive
+// clicks a chart through N steps, and the page shows the last, so the PDF
+// must too — with the param at 0 it printed the first, exit 0. A step count
+// without the param, or the param without one, is mdlive's error as well:
+// the clicks would change nothing.
+func lastStep(v any, f *doc.Fig) error {
+	var param map[string]any
+	if top, ok := v.(map[string]any); ok {
+		ps, _ := top["params"].([]any)
+		for _, p := range ps {
+			if m, ok := p.(map[string]any); ok && m["name"] == "step" {
+				param = m
+			}
+		}
+	}
+	attr := strings.TrimSpace(f.Attrs["steps"])
+	switch {
+	case attr == "" && param == nil:
+		return nil
+	case attr == "":
+		return fmt.Errorf("%s has a param named step and no steps=N, so its clicks would change nothing", figName(f))
+	}
+	n, err := strconv.Atoi(attr)
+	if err != nil || n < 1 {
+		return fmt.Errorf("%s: steps=%s is not a whole number of clicks, 1 or more", figName(f), attr)
+	}
+	if param == nil {
+		return fmt.Errorf("%s has steps=%d and no param named step, so its clicks would change nothing", figName(f), n)
+	}
+	param["value"] = n
+	return nil
 }

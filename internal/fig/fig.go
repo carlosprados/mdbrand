@@ -359,7 +359,10 @@ func renderD2(f *doc.Fig, b *brand.Brand, out string) error {
 	// Both themes pinned to the light one: paper has no prefers-color-scheme,
 	// so a dark-mode media query inside the SVG would decide the ink colour by
 	// the reader's OS at render time and can hand you a dark diagram on white.
-	return d2Error(run.Quiet(filepath.Dir(f.SrcPath), "d2",
+	// --target '' draws the root board alone. A diagram with layers or
+	// scenarios (a scene's boards) was written as a directory of SVGs, and
+	// the one the build asked for was not there; one board is the same SVG.
+	return d2Error(run.Quiet(filepath.Dir(f.SrcPath), "d2", "--target", "",
 		"--theme", theme, "--dark-theme", theme,
 		"--pad", strconv.Itoa(b.Diagrams.D2Pad),
 		"--scale", strconv.FormatFloat(scale, 'f', -1, 64),
