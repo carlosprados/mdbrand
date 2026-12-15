@@ -269,7 +269,7 @@ neither stops the build too.
 `[@fig:x]` is a cross-reference, not a citation. In a report, note or thesis,
 label a figure `![Caption](x.d2){#fig:x}` (a fenced one: ```` ```d2 #fig:x caption="…" ````; no caption, no number, and the build stops),
 a table `: Caption {#tbl:x}` under it, an equation `$$…$$ {#eq:x}`, a numbered
-heading `{#sec:x}`; `[@fig:x]` then prints "figure 1" in the PDF, the .docx
+heading `{#sec:x}` (with `numbersections: true`; else the build stops); `[@fig:x]` then prints "figure 1" in the PDF, the .docx
 and the .epub, on either engine, in the document's `lang` (en, es, de, fr,
 it, pt, ca, nl; "Abbildung 1" in German). Only a labelled equation is numbered: a
 hand-written `\qquad (3)` stays as written. pandoc-crossref does the

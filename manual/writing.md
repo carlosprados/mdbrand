@@ -134,7 +134,10 @@ built for your pandoc; Typst's PDF numbers by itself. A document without a
 label never runs it. A reference to a label nothing carries stops the build,
 where pandoc would print `¿fig:x?` and exit 0. A labelled figure needs a
 caption, since only a captioned one is numbered; one without stops the build
-by its line. A deck or a letter does not number: write "Figure 3". An
+by its line. `@sec:x` needs a numbered heading: a report or note numbers
+its sections only with `numbersections: true`, and never a heading marked
+`{-}` or `.unnumbered`; a reference to one stops the build by its line. A
+deck or a letter does not number: write "Figure 3". An
 equation labelled there, `{#eq:x}`, stops the build by its line, since it
 would print beside the formula.
 
