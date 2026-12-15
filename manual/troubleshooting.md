@@ -19,6 +19,13 @@ nearest anchor that exists. Fix the link, or give the heading the anchor you
 meant: `# Set-up {#setup}`. A raw `\ref{…}` or `\cite{…}` to a label or key
 nothing defines stops the build as well; it would print `??` or `[?]`.
 
+**`XeLaTeX has no babel files for lang "de"`** (a warning) — TeX Live has
+no files for the document's language, so babel loaded none and XeLaTeX
+hyphenated nothing; the words are right, the right margin is ragged with
+long words. Install the language (Debian/Ubuntu `texlive-lang-german`,
+`-french`, `-italian`, `-portuguese`, `-european` for Dutch; tlmgr
+`collection-lang…`), or build with `--engine typst`, which carries its own.
+
 **`raw HTML that neither the PDF nor the .docx prints`** — pandoc drops HTML
 when it writes LaTeX or Word: an `<img>` or a `<table>` vanishes whole, a
 `<br>` joins its lines, `<b>` prints plain. Each tag is named with the Markdown

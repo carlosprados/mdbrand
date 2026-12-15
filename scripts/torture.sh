@@ -1429,6 +1429,7 @@ traps=(
 	"slide-eq-label.md|fail|line 15: {#eq:energy} labels an equation, and a deck numbers none"
 	"crossref-no-caption.md|fail|line 9: figure #fig:flow has no caption"
 	"crossref-picture-no-caption.md|fail|line 9: figure #fig:photo has no caption"
+	"crossref-sec-unnumbered.md|fail|line 11: @sec:setup refers to a section, and this document's sections are not numbered"
 	"scene-empty.md|fail|line 9: the scene draws nothing"
 	"chart-steps-no-param.md|fail|has steps=2 and no param named step, so its clicks would change nothing"
 	"slide-eq-label.md|fail|labels an equation, and a letter numbers none|--style letter"

@@ -65,6 +65,9 @@ func (p *prepared) fillLabelled(inputs *[]string, formats []string) error {
 		if err := uncaptionedFigures(p.figs, p.d.Body, p.d.Path, p.d.BodyLine); err != nil {
 			return err
 		}
+		if err := unnumberedSections(p.style, p.d.Meta.NumberSections, p.d.Body, p.d.Path, p.d.BodyLine); err != nil {
+			return err
+		}
 	}
 	if p.xref && p.style != tex.Thesis && takesCrossref(formats, p.engine) {
 		return crossrefReady()
@@ -127,6 +130,45 @@ func uncaptionedFigures(figs []*doc.Fig, body, path string, first int) error {
 		}
 		where := fmt.Sprintf("%s line %d", path, first+strings.Count(body[:m[0]], "\n"))
 		return uncaptioned(where, body[m[2]:m[3]], "a caption between its brackets, ![Caption](…)")
+	}
+	return nil
+}
+
+var (
+	// secRefRe is a reference to a section, its last character not the
+	// sentence's full stop.
+	secRefRe = regexp.MustCompile(`@sec:([\w:.-]*\w)`)
+	// unnumberedHeadRe is a heading labelled and kept out of the numbering.
+	unnumberedHeadRe = regexp.MustCompile(`(?m)^#{1,6} .*\{[^}\n]*#(sec:[\w:.-]*\w)[^}\n]*(?:\.unnumbered|\s-)[^}\n]*\}\s*$|^#{1,6} .*\{[^}\n]*(?:\.unnumbered|-\s)[^}\n]*#(sec:[\w:.-]*\w)[^}\n]*\}\s*$`)
+)
+
+// unnumberedSections stops a reference to a section that has no number. A
+// report or a note numbers its sections only with numbersections: true, and
+// a heading marked {-} never: XeLaTeX printed "see section" and no number,
+// exit 0, and Typst stopped on its own "cannot reference heading without
+// numbering". A thesis numbers its chapters and sections itself.
+func unnumberedSections(style string, numbered bool, body, path string, first int) error {
+	if style == tex.Thesis {
+		return nil
+	}
+	spans := mdtext.Protected(body)
+	off := map[string]bool{}
+	for _, m := range unnumberedHeadRe.FindAllStringSubmatch(body, -1) {
+		off[m[1]+m[2]] = true
+	}
+	for _, m := range secRefRe.FindAllStringSubmatchIndex(body, -1) {
+		id := "sec:" + body[m[2]:m[3]]
+		if mdtext.Inside(spans, m[0]) || (numbered && !off[id]) {
+			continue
+		}
+		line := first + strings.Count(body[:m[0]], "\n")
+		why, fix := "this document's sections are not numbered", "Number them with numbersections: true in the front matter"
+		if numbered {
+			why, fix = "that heading is kept out of the numbering", "Take {-} or .unnumbered off the heading"
+		}
+		return fmt.Errorf(`%s line %d: @%s refers to a section, and %s:
+it would print as a bare word with no number. %s, or name the section in words`,
+			path, line, id, why, fix)
 	}
 	return nil
 }

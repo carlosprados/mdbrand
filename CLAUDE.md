@@ -544,9 +544,14 @@ Do not relax one without understanding what it cost.
     Typst's own "Fig. 1" in French. `refWordsByLang` holds each language's
     words for crossref's prefixes, typst.lua and both engines' captions;
     the captions are set only beyond es and en, whose .tex keeps its bytes.
+    babel without the language's files loads "nil" and says so only in the
+    log: no hyphenation, exit 0. The build warns naming the package — the
+    text is right, so a document that built still builds. And `@sec:x` to a
+    heading without a number printed "section" bare in XeLaTeX and stopped
+    Typst in its own words: it stops by line (`unnumberedSections`).
     → `internal/build/thesis_test.go`, `internal/brand/thesis_test.go`,
     `testdata/thesis.md`, `traps/thesis-*.md`, `testdata/crossref.md`,
-    `traps/crossref-missing.md`, `traps/slide-eq-label.md`, `traps/crossref-no-caption.md`, `traps/crossref-picture-no-caption.md`, `testdata/crossref-de.md`, `internal/build/refwords_test.go`.
+    `traps/crossref-missing.md`, `traps/slide-eq-label.md`, `traps/crossref-no-caption.md`, `traps/crossref-picture-no-caption.md`, `testdata/crossref-de.md`, `internal/build/refwords_test.go`, `internal/build/langsec_test.go`, `traps/crossref-sec-unnumbered.md`.
 
 28. **Typst is a second engine, chosen per document, and held to the
     first's checks.** `engine: typst` (flag > front matter > configuration,

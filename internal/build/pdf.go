@@ -179,6 +179,7 @@ func renderPDF(p *prepared, out string, inputs *[]string) error {
 	if err := judgeLog(sc, o, rep); err != nil {
 		return err
 	}
+	rep.warnIf(babelMissing(string(logRaw), d.Meta.Lang))
 	if slides {
 		if err := judgeDeck(sc, texPath, p, b); err != nil {
 			return err
@@ -927,6 +928,31 @@ type scan struct {
 	Frames      []frameOver
 	SlideWide   []slideOver // a deck's lines too wide, by slide
 	FootOverPt  float64
+}
+
+// warnIf records w unless it is empty.
+func (r *Report) warnIf(w string) {
+	if w != "" {
+		r.Warnings = append(r.Warnings, w)
+	}
+}
+
+// babelMissing is the warning for a lang TeX has no babel files for. babel
+// then loads "nil" and says so only in the log: a German report built at
+// exit 0 with no hyphenation patterns, and its captions in English until
+// mdbrand set them. The text is right, so a document that built still does.
+func babelMissing(log, lang string) string {
+	if lang == "" || !strings.Contains(log, "I'll load 'nil'") {
+		return ""
+	}
+	base, _, _ := strings.Cut(strings.ToLower(strings.ReplaceAll(lang, "_", "-")), "-")
+	pkg := map[string]string{"de": "german", "fr": "french", "it": "italian", "pt": "portuguese",
+		"nl": "european", "ca": "spanish", "es": "spanish", "en": "english"}[base]
+	install := "the TeX Live language collection for it"
+	if pkg != "" {
+		install = "texlive-lang-" + pkg + " (tlmgr: collection-lang" + pkg + ")"
+	}
+	return fmt.Sprintf("XeLaTeX has no babel files for lang %q, so nothing was hyphenated: install %s, or build with --engine typst", lang, install)
 }
 
 // scanLog pulls the things that matter out of a xelatex log.
