@@ -17,6 +17,15 @@ func TestBabelMissing(t *testing.T) {
 	if w := babelMissing("babel loaded spanish", "es"); w != "" {
 		t.Errorf("es present: %q", w)
 	}
+	// pandoc 3.1: nil first, then the language imported.
+	imported := log + "\n(/usr/share/texlive/texmf-dist/tex/generic/babel/locale/es/babel-\nes.ini)"
+	if w := babelMissing(imported, "es"); w != "" {
+		t.Errorf("imported after nil: %q", w)
+	}
+	patterns := "Package babel Warning: No hyphenation patterns were preloaded for\n(babel)                the language 'Spanish' into the format."
+	if w := babelMissing(patterns, "es"); !strings.Contains(w, "texlive-lang-spanish") {
+		t.Errorf("no patterns: %q", w)
+	}
 }
 
 // A reference to a heading kept out of the numbering stops even where the

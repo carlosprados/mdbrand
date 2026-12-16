@@ -19,7 +19,7 @@ nearest anchor that exists. Fix the link, or give the heading the anchor you
 meant: `# Set-up {#setup}`. A raw `\ref{…}` or `\cite{…}` to a label or key
 nothing defines stops the build as well; it would print `??` or `[?]`.
 
-**`XeLaTeX has no babel files for lang "de"`** (a warning) — TeX Live has
+**`XeLaTeX has no hyphenation patterns for lang "de"`** (a warning) — TeX Live has
 no files for the document's language, so babel loaded none and XeLaTeX
 hyphenated nothing; the words are right, the right margin is ragged with
 long words. Install the language (Debian/Ubuntu `texlive-lang-german`,

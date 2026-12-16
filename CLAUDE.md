@@ -544,9 +544,12 @@ Do not relax one without understanding what it cost.
     Typst's own "Fig. 1" in French. `refWordsByLang` holds each language's
     words for crossref's prefixes, typst.lua and both engines' captions;
     the captions are set only beyond es and en, whose .tex keeps its bytes.
-    babel without the language's files loads "nil" and says so only in the
-    log: no hyphenation, exit 0. The build warns naming the package — the
-    text is right, so a document that built still builds. And `@sec:x` to a
+    babel without the language's patterns says so only in the log — "No
+    hyphenation patterns were preloaded", or "nil" with no language read
+    after it (pandoc 3.1 loads nil first and imports the language, so nil
+    alone is no sign) — and nothing is hyphenated, exit 0. The build warns
+    naming the package: the text is right, so a document that built still
+    builds. CI installs the fixtures' languages, which it had lacked. And `@sec:x` to a
     heading without a number printed "section" bare in XeLaTeX and stopped
     Typst in its own words: it stops by line (`unnumberedSections`).
     → `internal/build/thesis_test.go`, `internal/brand/thesis_test.go`,
