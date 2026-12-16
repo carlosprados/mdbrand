@@ -22,6 +22,10 @@ func TestBabelMissing(t *testing.T) {
 	if w := babelMissing(imported, "es"); w != "" {
 		t.Errorf("imported after nil: %q", w)
 	}
+	ubuntu := log + "\n (/usr/share/texlive/texmf-dist/tex/generic/babel/locale/es/babel-spanish.tex)\nPackage babel Info: Importing data for spanish\n(babel)             from babel-es.ini. Reported on input line 54."
+	if w := babelMissing(ubuntu, "es"); w != "" {
+		t.Errorf("imported by babel 24.1: %q", w)
+	}
 	patterns := "Package babel Warning: No hyphenation patterns were preloaded for\n(babel)                the language 'Spanish' into the format."
 	if w := babelMissing(patterns, "es"); !strings.Contains(w, "texlive-lang-spanish") {
 		t.Errorf("no patterns: %q", w)

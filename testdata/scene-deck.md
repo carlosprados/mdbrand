@@ -24,7 +24,7 @@ d2: |
     }
   }
 steps:
-  - say: "Traffic goes to the primary"
+  - say: "Requests go to the primary"
   - state: {primary: down}
     say: "The primary fails"
   - show: standby

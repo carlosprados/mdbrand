@@ -962,13 +962,16 @@ var babelLangFileRe = regexp.MustCompile(`/babel-[a-z]+/[a-z]+\.ldf|/locale/[a-z
 // babelLacks reports a language babel could not hyphenate: patterns it says
 // were not preloaded, or "nil" and no language after it. pandoc 3.1 loads
 // nil first and imports the language with \babelprovide, so nil alone is
-// no sign: a CI log said it for English and Spanish both.
+// no sign: a CI log said it for English and Spanish both. Ubuntu's babel
+// 24.1 reads the import from locale/es/babel-spanish.tex, no .ini in its
+// path, so babel's own "Importing data for" counts as a language read.
 func babelLacks(log string) bool {
 	if strings.Contains(log, "No hyphenation patterns were preloaded for") {
 		return true
 	}
 	// TeX breaks the log's lines at 79 characters, paths included.
-	return strings.Contains(log, "I'll load 'nil'") && !babelLangFileRe.MatchString(strings.ReplaceAll(log, "\n", ""))
+	return strings.Contains(log, "I'll load 'nil'") && !strings.Contains(log, "Package babel Info: Importing data for") &&
+		!babelLangFileRe.MatchString(strings.ReplaceAll(log, "\n", ""))
 }
 
 // scanLog pulls the things that matter out of a xelatex log.
