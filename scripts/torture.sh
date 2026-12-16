@@ -696,7 +696,7 @@ fi
 if [ $status -eq 0 ]; then
 	pg() { pdftotext -f "$1" -l "$1" "$work/scene-deck.pdf" - 2>/dev/null | tr '\n' ' '; }
 	pages="$(pdfinfo "$work/scene-deck.pdf" | awk '/^Pages:/ {print $2}')"
-	if [ "$pages" = 7 ] && ! has -F Standby <<<"$(pg 2)" && has -F 'Traffic goes to the primary' <<<"$(pg 3)" &&
+	if [ "$pages" = 7 ] && ! has -F Standby <<<"$(pg 2)" && has -F 'Requests go to the primary' <<<"$(pg 3)" &&
 		has -F 'Standby' <<<"$(pg 5)" && has -F 'The standby takes over' <<<"$(pg 5)" &&
 		has -F Rebuilt <<<"$(pg 6)" && ! has -F Rebuilt <<<"$(pg 5)" && has -F 'After the scene' <<<"$(pg 7)"; then
 		ok "the PDF: a slide before the first click and one per click, standby shown at its click, the board at its"
