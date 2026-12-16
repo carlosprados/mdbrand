@@ -942,7 +942,7 @@ func (r *Report) warnIf(w string) {
 // exit 0 with no hyphenation patterns, and its captions in English until
 // mdbrand set them. The text is right, so a document that built still does.
 func babelMissing(log, lang string) string {
-	if lang == "" || !strings.Contains(log, "I'll load 'nil'") {
+	if lang == "" || !babelLacks(log) {
 		return ""
 	}
 	base, _, _ := strings.Cut(strings.ToLower(strings.ReplaceAll(lang, "_", "-")), "-")
@@ -952,7 +952,23 @@ func babelMissing(log, lang string) string {
 	if pkg != "" {
 		install = "texlive-lang-" + pkg + " (tlmgr: collection-lang" + pkg + ")"
 	}
-	return fmt.Sprintf("XeLaTeX has no babel files for lang %q, so nothing was hyphenated: install %s, or build with --engine typst", lang, install)
+	return fmt.Sprintf("XeLaTeX has no hyphenation patterns for lang %q, so nothing was hyphenated: install %s, or build with --engine typst", lang, install)
+}
+
+// babelLangFileRe is a language babel read: a language's .ldf from its own
+// package (nil.ldf sits in babel's) or a locale's .ini.
+var babelLangFileRe = regexp.MustCompile(`/babel-[a-z]+/[a-z]+\.ldf|/locale/[a-z-]+/babel-[a-zA-Z-]+\.ini`)
+
+// babelLacks reports a language babel could not hyphenate: patterns it says
+// were not preloaded, or "nil" and no language after it. pandoc 3.1 loads
+// nil first and imports the language with \babelprovide, so nil alone is
+// no sign: a CI log said it for English and Spanish both.
+func babelLacks(log string) bool {
+	if strings.Contains(log, "No hyphenation patterns were preloaded for") {
+		return true
+	}
+	// TeX breaks the log's lines at 79 characters, paths included.
+	return strings.Contains(log, "I'll load 'nil'") && !babelLangFileRe.MatchString(strings.ReplaceAll(log, "\n", ""))
 }
 
 // scanLog pulls the things that matter out of a xelatex log.
