@@ -70,7 +70,7 @@ func Render(f *doc.Fig, b *brand.Brand, workDir string, box tex.Box, ds *Dataset
 		if err := renderD2(f, b, svg); err != nil {
 			return nil, err
 		}
-		if err := applyView(f, svg); err != nil {
+		if err := applyView(f, b, svg); err != nil {
 			return nil, err
 		}
 	case "svg":
@@ -376,8 +376,8 @@ func renderD2(f *doc.Fig, b *brand.Brand, out string) error {
 		src, out), f, src)
 }
 
-// applyView fades a deck's copy of a scene to the click it shows.
-func applyView(f *doc.Fig, svg string) error {
+// applyView draws a deck's copy of a scene as the click it shows.
+func applyView(f *doc.Fig, b *brand.Brand, svg string) error {
 	if f.View == nil {
 		return nil
 	}
@@ -385,7 +385,7 @@ func applyView(f *doc.Fig, svg string) error {
 	if err != nil {
 		return err
 	}
-	out, err := sceneView(string(raw), f.View)
+	out, err := sceneView(string(raw), f.View, sceneInkOf(b))
 	if err != nil {
 		return fmt.Errorf("%s: %w", figName(f), err)
 	}

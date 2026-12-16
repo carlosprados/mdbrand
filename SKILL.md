@@ -305,9 +305,12 @@ page and its PDF; the PDF is each at rest:
   `diagram: x.d2` is drawn as a `d2` fence would be, the root board only;
   `steps:` and `speed:` are mdlive's and are not printed. One with neither stops the build.
   In a deck (`style: slides`, PDF and .pptx) the slide is printed once per
-  click: what `show:` has not yet shown is gone, a `state:` down or off is
-  faded, `focus:` and `dim:` fade the rest, `board:` draws that layer, and
-  the step's `say:` is the caption. A step naming a shape its board lacks
+  click: what `show:` has not yet shown is gone, a `state:` is drawn as
+  mdlive draws it (down: red dashes, faded, a ✕; degraded: accent dashes;
+  off: faded; ok: green, or plain again over another state), `highlight:`
+  strokes in the accent, `at:` rings its shape from that step on, `focus:`
+  and `dim:` fade the rest, `board:` draws that layer, and the step's
+  `say:` is the caption. `zoom:` is not printed: the whole diagram is. A step naming a shape its board lacks
   stops the build; one slide holds one scene.
 - ```` ```terminal title="…" prompt="PS>" ```` — the session prints as a
   listing; the attributes are mdlive's.

@@ -50,3 +50,33 @@ steps:
 		t.Errorf("hide: %+v", v[4])
 	}
 }
+
+// ok on a shape in a state takes it back to plain, and paints a plain one;
+// at: holds from its step on, highlight: is its step's alone.
+func TestSceneMarks(t *testing.T) {
+	var s scene
+	src := `d2: "a -> b"
+steps:
+  - state: {a: degraded}
+    highlight: a -> b
+    at: a
+  - state: {a: ok, b: ok}
+  - at: b
+`
+	if err := yaml.Unmarshal([]byte(src), &s); err != nil {
+		t.Fatal(err)
+	}
+	v, err := s.views()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v[1].States["a"] != "degraded" || v[2].States["a"] != "" || v[2].States["b"] != "ok" {
+		t.Errorf("states: %v %v", v[1].States, v[2].States)
+	}
+	if v[1].At != "a" || v[2].At != "a" || v[3].At != "b" {
+		t.Errorf("at: %q %q %q", v[1].At, v[2].At, v[3].At)
+	}
+	if !slices.Equal(v[1].Lit, []string{"a -> b"}) || v[2].Lit != nil || !slices.Contains(v[1].Own, "a -> b") || !slices.Contains(v[3].Own, "b") {
+		t.Errorf("highlight: %+v %+v", v[1], v[2])
+	}
+}

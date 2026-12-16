@@ -82,20 +82,25 @@ func terminalFence(line string) string {
 
 // SceneView is what one click of a scene leaves on screen, as mdlive's
 // scene.js folds it: what show: has not yet shown or hide: took away is
-// gone, a shape's state holds until changed, the board holds; dim:, focus:
-// and say: belong to the step alone. Names are d2's ids, "a -> b" for a
+// gone, a shape's state holds until changed, the board and at: hold; dim:,
+// focus:, highlight: and say: belong to the step alone. Names are d2's ids, "a -> b" for a
 // connection. The first view is the scene before any click.
 type SceneView struct {
 	Board  string
 	Gone   []string
 	Dim    []string
-	Focus  []string // nil: no focus, everything at full strength
-	States map[string]string
+	Focus  []string          // nil: no focus, everything at full strength
+	States map[string]string // down, degraded, off or ok
+	Lit    []string          // highlight: drawn in the accent
+	At     string            // the state machine's token, ringed
 	Say    string
 	// Own are the names the step itself writes, checked against its board;
 	// one inherited from a step on another board may not be there, as on
 	// mdlive's page, where it changes nothing.
 	Own []string
+	// Marked is every shape any step puts down or at: the room their marks
+	// take is kept on every click, so the diagram does not move.
+	Marked []string
 	// Step is the click, from 1; 0 is the scene before any.
 	Step int
 }
@@ -142,8 +147,9 @@ func (p *packets) UnmarshalYAML(v *yaml.Node) error {
 }
 
 // sceneStep holds the keys a printed step shows; the rest (log, badge,
-// count, zoom, repeat, speed…) move or grow on a screen, and mdlive
-// checks them.
+// count, repeat, speed…) move or grow on a screen, and mdlive checks
+// them. zoom is left out on purpose: a close-up would set each slide's
+// labels at another size, and the page prints the whole diagram.
 type sceneStep struct {
 	Show   names             `yaml:"show"`
 	Hide   names             `yaml:"hide"`
@@ -153,6 +159,8 @@ type sceneStep struct {
 	Board  string            `yaml:"board"`
 	Say    string            `yaml:"say"`
 	Packet packets           `yaml:"packet"`
+	Lit    names             `yaml:"highlight"`
+	At     string            `yaml:"at"`
 }
 
 func (s scene) views() ([]SceneView, error) {
@@ -163,14 +171,9 @@ func (s scene) views() ([]SceneView, error) {
 	if err := s.Steps.Decode(&steps); err != nil {
 		return nil, err
 	}
-	gone := map[string]bool{}
-	for _, st := range steps {
-		for _, id := range st.Show {
-			gone[id] = true
-		}
-	}
+	gone, marked := sceneWide(steps)
 	states := map[string]string{}
-	board := ""
+	board, at := "", ""
 	views := []SceneView{{Gone: sortedKeys(gone), States: map[string]string{}}}
 	for n, st := range steps {
 		if st.Board != "" {
@@ -186,10 +189,22 @@ func (s scene) views() ([]SceneView, error) {
 			gone[id] = true
 		}
 		for id, v := range st.State {
+			// ok on a shape in a state takes it back to plain, as mdlive's
+			// state() does; on a plain one it paints it ok.
+			if v == "ok" && states[id] != "" {
+				delete(states, id)
+				continue
+			}
 			states[id] = v
 		}
-		v := SceneView{Board: board, Gone: sortedKeys(gone), Dim: st.Dim, Say: st.Say, States: map[string]string{}, Step: n + 1}
-		v.Own = slices.Concat(st.Show, st.Hide, st.Dim)
+		if st.At != "" {
+			at = st.At
+		}
+		v := SceneView{Board: board, Gone: sortedKeys(gone), Dim: st.Dim, Lit: st.Lit, At: at, Say: st.Say, States: map[string]string{}, Step: n + 1}
+		v.Own = slices.Concat(st.Show, st.Hide, st.Dim, st.Lit)
+		if st.At != "" {
+			v.Own = append(v.Own, st.At)
+		}
 		for id := range st.State {
 			v.Own = append(v.Own, id)
 		}
@@ -207,7 +222,30 @@ func (s scene) views() ([]SceneView, error) {
 		}
 		views = append(views, v)
 	}
+	for i := range views {
+		views[i].Marked = sortedKeys(marked)
+	}
 	return views, nil
+}
+
+// sceneWide is what holds before the first click, everything a later step
+// shows being gone, and every shape a cross or a ring marks at some step.
+func sceneWide(steps []sceneStep) (gone, marked map[string]bool) {
+	gone, marked = map[string]bool{}, map[string]bool{}
+	for _, st := range steps {
+		for _, id := range st.Show {
+			gone[id] = true
+		}
+		for id, s := range st.State {
+			if s == "down" {
+				marked[id] = true
+			}
+		}
+		if st.At != "" {
+			marked[st.At] = true
+		}
+	}
+	return gone, marked
 }
 
 func sortedKeys(m map[string]bool) []string {

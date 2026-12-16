@@ -155,12 +155,20 @@ source:
   In a deck the slide holding a scene is printed once per click, as mdlive
   plays it — in the PDF and the `.pptx` alike: first the scene before any
   click (when a step shows something), then each click. What `show:` has
-  not shown yet, or `hide:` took away, is gone with its connections; a shape
-  whose `state:` is `down` or `off` is faded (0.55, 0.2), as is everything
-  outside a step's `focus:` and whatever it names in `dim:` (0.18);
-  `board:` draws that d2 layer; the step's `say:` is the diagram's caption.
-  Packets, badges, counters, the log and zoom move or grow on a screen and
-  are not printed. A step that names a shape or connection its board lacks
+  not shown yet, or `hide:` took away, is gone with its connections. A
+  `state:` looks as on mdlive's page: `down` red dashes, faded to 0.55 and
+  a ✕ on its corner; `degraded` dashes in the accent; `off` faded to 0.2;
+  `ok` a green outline — or, on a shape already in a state, back to plain.
+  A step's `highlight:` strokes its shapes or connections in the accent;
+  `at:` rings its shape in the accent from that step on, the talk's "you
+  are here". Everything outside a step's `focus:` and whatever it names in
+  `dim:` fades (0.18); `board:` draws that d2 layer; the step's `say:` is
+  the diagram's caption. The colours are the brand's accent and its named
+  `ok` and `ko`, darkened to 4.5:1 where they fall short. Every click keeps
+  the same margin round the diagram for the marks, so it does not move.
+  Packets, badges, counters and the log move or grow on a screen and are
+  not printed; nor is `zoom:` — a close-up would set each slide's labels at
+  another size, so the slide shows the whole diagram. A step that names a shape or connection its board lacks
   stops the build by step; one slide holds one scene.
 - **```` ```terminal ````** — a session, commands after the prompt and their
   output below, prints as a code listing; `title=`, `prompt=` and `speed=` are mdlive's.

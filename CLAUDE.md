@@ -228,8 +228,13 @@ Do not relax one without understanding what it cost.
     `View` set — d2 `--target` its board, each part's group (class = base64
     of its d2 id) given mdlive's opacity — and `say:` as the caption, since
     as a paragraph pandoc's .pptx moved it to an untitled slide of its own.
+    `highlight:`, `degraded`, `ok` and `at:` printed nothing and `down` only
+    faded: the groups take mdlive's classes and its CSS, renamed, with
+    `!important` over d2's inline stroke-width; down's ✕ and at's ring are
+    drawn from the shape's box, scaled by the text over d2's 16, and every
+    view is padded alike, since d2's clip cut a mark at the edge.
     → `internal/data/*_test.go`, `internal/fig/vega_test.go`,
-    `testdata/data.md`, `testdata/kpi.md`, `traps/kpi-*.md`, `testdata/scenes.md`, `testdata/scene-deck.md`, `traps/scene-step-name.md`, `traps/scene-empty.md`, `traps/chart-steps-no-param.md`, `testdata/literal-chars.md`, and `testdata/traps/unknown-data-key.md`,
+    `testdata/data.md`, `testdata/kpi.md`, `traps/kpi-*.md`, `testdata/scenes.md`, `testdata/scene-deck.md`, `testdata/scene-marks.md`, `traps/scene-step-name.md`, `traps/scene-empty.md`, `traps/chart-steps-no-param.md`, `testdata/literal-chars.md`, and `testdata/traps/unknown-data-key.md`,
     `table-typo.md`, `chart-mixed-data.md`.
 
 14. **No page break leaves fewer than `tex.TableKeep` rows of a table on
