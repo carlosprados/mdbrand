@@ -304,6 +304,11 @@ page and its PDF; the PDF is each at rest:
 - ```` ```scene caption="…" {#fig:x} ```` — its YAML's `d2: |` or
   `diagram: x.d2` is drawn as a `d2` fence would be, the root board only;
   `steps:` and `speed:` are mdlive's and are not printed. One with neither stops the build.
+  In a deck (`style: slides`, PDF and .pptx) the slide is printed once per
+  click: what `show:` has not yet shown is gone, a `state:` down or off is
+  faded, `focus:` and `dim:` fade the rest, `board:` draws that layer, and
+  the step's `say:` is the caption. A step naming a shape its board lacks
+  stops the build; one slide holds one scene.
 - ```` ```terminal title="…" prompt="PS>" ```` — the session prints as a
   listing; the attributes are mdlive's.
 - ```` ```vegalite steps=N ```` (or `{steps=N}` after a link) — the spec's

@@ -214,6 +214,11 @@ func (p *prepared) fill(inputs *[]string) error {
 	if err != nil {
 		return err
 	}
+	if p.style == "slides" {
+		if body, figs, err = expandScenes(body, figs, d.Path, d.BodyLine); err != nil {
+			return err
+		}
+	}
 	if p.store, err = data.Open(o.Input, d.Meta.Options.Data); err != nil {
 		return err
 	}

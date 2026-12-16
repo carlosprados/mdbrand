@@ -70,6 +70,9 @@ func Render(f *doc.Fig, b *brand.Brand, workDir string, box tex.Box, ds *Dataset
 		if err := renderD2(f, b, svg); err != nil {
 			return nil, err
 		}
+		if err := applyView(f, svg); err != nil {
+			return nil, err
+		}
 	case "svg":
 		// Already rendered: nothing to compile, everything else still applies.
 		raw, err := os.ReadFile(f.SrcPath)
@@ -362,11 +365,31 @@ func renderD2(f *doc.Fig, b *brand.Brand, out string) error {
 	// --target '' draws the root board alone. A diagram with layers or
 	// scenarios (a scene's boards) was written as a directory of SVGs, and
 	// the one the build asked for was not there; one board is the same SVG.
-	return d2Error(run.Quiet(filepath.Dir(f.SrcPath), "d2", "--target", "",
+	target := ""
+	if f.View != nil {
+		target = f.View.Board
+	}
+	return d2Error(run.Quiet(filepath.Dir(f.SrcPath), "d2", "--target", target,
 		"--theme", theme, "--dark-theme", theme,
 		"--pad", strconv.Itoa(b.Diagrams.D2Pad),
 		"--scale", strconv.FormatFloat(scale, 'f', -1, 64),
 		src, out), f, src)
+}
+
+// applyView fades a deck's copy of a scene to the click it shows.
+func applyView(f *doc.Fig, svg string) error {
+	if f.View == nil {
+		return nil
+	}
+	raw, err := os.ReadFile(svg)
+	if err != nil {
+		return err
+	}
+	out, err := sceneView(string(raw), f.View)
+	if err != nil {
+		return fmt.Errorf("%s: %w", figName(f), err)
+	}
+	return os.WriteFile(svg, []byte(out), 0o644)
 }
 
 // How deep the shape globs reach. One selector per level, because the
