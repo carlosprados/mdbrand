@@ -711,6 +711,30 @@ if [ $status -eq 0 ]; then
 	fi
 fi
 
+# scene-marks: highlight:, state degraded and ok, and at: printed nothing,
+# and down only faded. Each click's SVG carries mdlive's marks: the lit
+# connection, the token's ring from its step on, down's cross on its step
+# alone, ok taking a shape back to plain and painting a plain one.
+echo
+echo "testdata/scene-marks.md — a scene's highlight, states and token print"
+out="$("$bin" build "$root/testdata/scene-marks.md" --work "$work/scene-marks" -o "$work/scene-marks.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+if [ $status -eq 0 ]; then
+	m="$work/scene-marks"
+	if has -F ' mdbrand-lit"' <"$m/fig01.svg" && has -F ' mdbrand-s-degraded"' <"$m/fig02.svg" &&
+		has -F ' mdbrand-s-down"' <"$m/fig03.svg" && has -F 'r="11"' <"$m/fig03.svg" &&
+		! has -F 'r="11"' <"$m/fig04.svg" && ! has -F ' mdbrand-s-down"' <"$m/fig04.svg" &&
+		has -F ' mdbrand-s-ok"' <"$m/fig05.svg" &&
+		[ "$(cat "$m"/fig0[1-5].svg | grep -o 'rx="[0-9.]*" fill="none"' | wc -l)" = 5 ]; then
+		ok "each click: the lit part, the state's stroke, down's cross on its step, the ring on all five"
+	else
+		bad "a click's marks are missing: see $m/fig01.svg … fig05.svg"
+	fi
+fi
+
 # scenes: mdlive's ```scene, ```terminal and ```vegalite steps=N printed as
 # their YAML, as a paragraph, and at their first step, exit 0. The PDF is
 # each at rest: the diagram's root board, the session as a listing, the
