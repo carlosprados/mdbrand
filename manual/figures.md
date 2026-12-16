@@ -152,6 +152,16 @@ source:
   (`{#fig:x}`, numbered in a report or note); the steps are not printed, and
   a `board:` they switch to is not drawn: the PDF has the root board. A scene
   with neither `d2:` nor `diagram:`, or both, stops the build by its line.
+  In a deck the slide holding a scene is printed once per click, as mdlive
+  plays it — in the PDF and the `.pptx` alike: first the scene before any
+  click (when a step shows something), then each click. What `show:` has
+  not shown yet, or `hide:` took away, is gone with its connections; a shape
+  whose `state:` is `down` or `off` is faded (0.55, 0.2), as is everything
+  outside a step's `focus:` and whatever it names in `dim:` (0.18);
+  `board:` draws that d2 layer; the step's `say:` is the diagram's caption.
+  Packets, badges, counters, the log and zoom move or grow on a screen and
+  are not printed. A step that names a shape or connection its board lacks
+  stops the build by step; one slide holds one scene.
 - **```` ```terminal ````** — a session, commands after the prompt and their
   output below, prints as a code listing; `title=`, `prompt=` and `speed=` are mdlive's.
 - **```` ```vegalite steps=N ````**, or `{steps=N}` after a linked spec —

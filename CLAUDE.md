@@ -223,8 +223,13 @@ Do not relax one without understanding what it cost.
     `--target ''` (a diagram with layers was a directory of SVGs, the one
     asked for absent); a terminal fence loses its info string; a stepped
     chart's param `step` is set to N, and a mismatch stops as mdlive's does.
+    A deck printed the scene once and a talk lost its clicks: the slide is
+    written once per view (`expandScenes`), each a copy of the figure with
+    `View` set — d2 `--target` its board, each part's group (class = base64
+    of its d2 id) given mdlive's opacity — and `say:` as the caption, since
+    as a paragraph pandoc's .pptx moved it to an untitled slide of its own.
     → `internal/data/*_test.go`, `internal/fig/vega_test.go`,
-    `testdata/data.md`, `testdata/kpi.md`, `traps/kpi-*.md`, `testdata/scenes.md`, `traps/scene-empty.md`, `traps/chart-steps-no-param.md`, `testdata/literal-chars.md`, and `testdata/traps/unknown-data-key.md`,
+    `testdata/data.md`, `testdata/kpi.md`, `traps/kpi-*.md`, `testdata/scenes.md`, `testdata/scene-deck.md`, `traps/scene-step-name.md`, `traps/scene-empty.md`, `traps/chart-steps-no-param.md`, `testdata/literal-chars.md`, and `testdata/traps/unknown-data-key.md`,
     `table-typo.md`, `chart-mixed-data.md`.
 
 14. **No page break leaves fewer than `tex.TableKeep` rows of a table on

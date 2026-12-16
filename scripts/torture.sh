@@ -682,6 +682,35 @@ if [ $status -eq 0 ]; then
 	done
 fi
 
+# scene-deck: a deck printed a scene once, at rest, and a talk told click
+# by click lost every step. It is a slide per click: before the first one
+# (a step shows something), then each, the say: under the diagram, the
+# .pptx the same. Standby is shown at click 3; board after draws Rebuilt.
+echo
+echo "testdata/scene-deck.md — a deck prints a scene a slide per click"
+out="$("$bin" build "$root/testdata/scene-deck.md" --to pdf,pptx -o "$work/scene-deck.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+if [ $status -eq 0 ]; then
+	pg() { pdftotext -f "$1" -l "$1" "$work/scene-deck.pdf" - 2>/dev/null | tr '\n' ' '; }
+	pages="$(pdfinfo "$work/scene-deck.pdf" | awk '/^Pages:/ {print $2}')"
+	if [ "$pages" = 7 ] && ! has -F Standby <<<"$(pg 2)" && has -F 'Traffic goes to the primary' <<<"$(pg 3)" &&
+		has -F 'Standby' <<<"$(pg 5)" && has -F 'The standby takes over' <<<"$(pg 5)" &&
+		has -F Rebuilt <<<"$(pg 6)" && ! has -F Rebuilt <<<"$(pg 5)" && has -F 'After the scene' <<<"$(pg 7)"; then
+		ok "the PDF: a slide before the first click and one per click, standby shown at its click, the board at its"
+	else
+		bad "the PDF's slides are not the scene's clicks ($pages pages)"
+	fi
+	slides="$(unzip -Z1 "$work/scene-deck.pptx" | grep -cE '^ppt/slides/slide[0-9]+\.xml$')"
+	if [ "$slides" = 7 ] && unzip -p "$work/scene-deck.pptx" ppt/slides/slide5.xml | has -F 'The standby takes over'; then
+		ok "the .pptx: the same 7 slides, each click's words on its own"
+	else
+		bad "the .pptx has $slides slides, or a click's words are not on its slide"
+	fi
+fi
+
 # scenes: mdlive's ```scene, ```terminal and ```vegalite steps=N printed as
 # their YAML, as a paragraph, and at their first step, exit 0. The PDF is
 # each at rest: the diagram's root board, the session as a listing, the
@@ -1431,6 +1460,7 @@ traps=(
 	"crossref-picture-no-caption.md|fail|line 9: figure #fig:photo has no caption"
 	"crossref-sec-unnumbered.md|fail|line 11: @sec:setup refers to a section, and this document's sections are not numbered"
 	"scene-empty.md|fail|line 9: the scene draws nothing"
+	"scene-step-name.md|fail|step 2: the scene's diagram has no shape \"standy\""
 	"chart-steps-no-param.md|fail|has steps=2 and no param named step, so its clicks would change nothing"
 	"slide-eq-label.md|fail|labels an equation, and a letter numbers none|--style letter"
 	"crossref-missing.md|fail|1 cross-reference(s) to nothing: @fig:nope|--to docx --brand none"

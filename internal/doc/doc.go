@@ -381,6 +381,12 @@ type Fig struct {
 	// Fenced is a figure written as a fenced block, whose source file is a
 	// copy: an error names the block by its figure and caption instead.
 	Fenced bool
+	// Scene is a scene's views, click by click; nil for any other figure.
+	// A deck prints one slide per view, a page the diagram at rest.
+	Scene []SceneView
+	// View is the one view this figure draws, for a deck's copy of a
+	// scene's slide: d2 --target its board, its parts faded or gone.
+	View *SceneView
 }
 
 var (
@@ -611,9 +617,10 @@ func (f *File) extractFenced(srcDir, baseDir string) (string, []*Fig, error) {
 		id := parseID(m[2])
 		idx := len(figs)
 		src, dir, fenced := "", baseDir, true
+		var views []SceneView
 		if m[1] == "scene" {
 			var err error
-			if src, dir, fenced, err = sceneSource(content, f.BodyLine+start, f.Path, srcDir, baseDir, idx); err != nil {
+			if src, dir, fenced, views, err = sceneSource(content, f.BodyLine+start, f.Path, srcDir, baseDir, idx); err != nil {
 				return "", nil, err
 			}
 		} else {
@@ -627,7 +634,7 @@ func (f *File) extractFenced(srcDir, baseDir string) (string, []*Fig, error) {
 			}
 		}
 		ph := fmt.Sprintf("@@MDBRAND_FIG_%d@@", idx)
-		figs = append(figs, &Fig{Kind: kind, SrcPath: src, BaseDir: dir, Caption: attrs["caption"], Attrs: attrs, ID: id, Placeholder: ph, Index: idx, Lang: f.Meta.Lang, Fenced: fenced})
+		figs = append(figs, &Fig{Kind: kind, SrcPath: src, BaseDir: dir, Caption: attrs["caption"], Attrs: attrs, ID: id, Placeholder: ph, Index: idx, Lang: f.Meta.Lang, Fenced: fenced, Scene: views})
 		out = append(out, ph)
 	}
 	return strings.Join(out, "\n"), figs, nil
