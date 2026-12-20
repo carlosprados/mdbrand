@@ -1651,15 +1651,40 @@ if ! latex; then
 fi
 
 # A format that fails publishes nothing, not even the formats before it: a new
-# PDF beside the last build's .docx is a pair that no longer matches.
+# PDF beside the last build's .docx is a pair that no longer matches. The PDF
+# it leaves is the error page, which prints no page of the new build.
 mkdir -p "$work/atomic"
 cp -r "$root/testdata/traps/pdf-picture.md" "$root/testdata/traps/pictures" "$work/atomic/"
 if "$bin" build "$work/atomic/pdf-picture.md" --to pdf,docx --brand none >/dev/null 2>&1; then
 	bad "pdf-picture.md --to pdf,docx: exit 0, want the build to stop"
-elif [ -e "$work/atomic/pdf-picture.pdf" ]; then
+elif [ -e "$work/atomic/pdf-picture.pdf" ] && ! pdftotext "$work/atomic/pdf-picture.pdf" - 2>/dev/null | has -F 'MDBRAND BUILD FAILED'; then
 	bad "pdf-picture.md --to pdf,docx failed on the .docx but published the PDF"
 else
-	ok "pdf-picture.md --to pdf,docx publishes nothing when the .docx fails"
+	ok "pdf-picture.md --to pdf,docx publishes nothing when the .docx fails (the PDF is its error page)"
+fi
+
+# A failed build left the last good PDF as it was, and a reader with it open
+# saw the old document as if nothing had happened. The PDF now opens on an
+# error page — the message, and the source lines it names — before the last
+# good pages; a second failure replaces that page rather than adding one.
+mkdir -p "$work/failpage"
+fp="$work/failpage/doc.md"
+printf -- '---\ntitle: Failing\nmdbrand:\n  brand: none\n---\n\n# One {#sec:one}\n\nText.\n\n# Two\n\nMore text.\n' >"$fp"
+"$bin" build "$fp" >/dev/null 2>&1
+good="$(pdfinfo "$work/failpage/doc.pdf" 2>/dev/null | awk '/^Pages:/ {print $2}')"
+sed -i 's/^More text\.$/See @sec:one./' "$fp"
+"$bin" build "$fp" >/dev/null 2>&1
+st1=$?
+"$bin" build "$fp" >/dev/null 2>&1
+st2=$?
+pages="$(pdfinfo "$work/failpage/doc.pdf" 2>/dev/null | awk '/^Pages:/ {print $2}')"
+first="$(pdftotext -l 1 "$work/failpage/doc.pdf" - 2>/dev/null | tr '\n' ' ')"
+if [ "$st1" -ne 0 ] && [ "$st2" -ne 0 ] && [ -n "$good" ] && [ "$pages" = $((good + 1)) ] &&
+	has -F 'MDBRAND BUILD FAILED' <<<"$first" && has -F 'doc.md, line 13' <<<"$first" &&
+	has -F 'See @sec:one.' <<<"$first" && has -F 'last good build, of' <<<"$first"; then
+	ok "a failed build exits non-zero and its PDF opens on the error and its line, then the last good pages"
+else
+	bad "error page: exit $st1/$st2, $pages page(s) after $good good; page 1: ${first:0:200}"
 fi
 
 # rsvg-convert 2.40 cannot be installed here, so one that reports 2.40.20 is put

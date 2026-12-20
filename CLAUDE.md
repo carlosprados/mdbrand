@@ -708,6 +708,22 @@ Do not relax one without understanding what it cost.
     `testdata/caption-table.md` (its tables' size included),
     `testdata/heading-figure.md`, `testdata/pagebreak.md`.
 
+32. **A failed build shows itself where the reader is looking.** It left the
+    last good PDF as it was, and a reader with it open in a viewer saw the
+    old document as if nothing had happened: the error was in a terminal, or
+    in an agent's transcript, found hours later. The build still exits
+    non-zero and publishes nothing new, but the PDF it would have written
+    opens on a red page drawn by rsvg-convert — no engine that may be what
+    failed — with the message, and the source lines around a line it names
+    (`failedLine`; a line inside a d2 block is the block's, not the
+    Markdown's), then the last good pages, joined by poppler's pdfseparate
+    and pdfunite. The page carries `MDBRAND BUILD FAILED`, so a second
+    failure replaces it rather than stacking, and the good build's time,
+    which the file's own no longer is. A wrong command line (exit 2) built
+    nothing to show. The .docx, .pptx and .epub are left as they were.
+    → `internal/build/failpage_test.go`, the error-page check in
+    `scripts/torture.sh`.
+
 Tests must not depend on what the machine has installed. Two did: one asserted
 against a real Gotham that only exists on one laptop, another was rescued by a
 fontconfig hit. Use invented face names like `MdbrandTestFace-Regular.otf`.

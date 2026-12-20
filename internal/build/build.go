@@ -23,6 +23,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/carlosprados/mdbrand/internal/data"
 	"github.com/carlosprados/mdbrand/internal/doc"
@@ -142,6 +143,13 @@ func Run(o Options) (*Report, error) {
 		rep = &Report{}
 	}
 	rep.Inputs = inputs
+	// A command line that is wrong built nothing of the document's: there is
+	// no failure in it to show.
+	if err != nil && exit.Code(err) != exit.Usage {
+		if out := failPage(o, err, time.Now()); out != "" {
+			err = fmt.Errorf("%w\n  %s now opens on this error, before the last good build's pages", err, out)
+		}
+	}
 	return rep, err
 }
 

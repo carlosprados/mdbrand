@@ -252,10 +252,15 @@ bundle's files and a .bib or .csl are not.
 --watch keeps mdbrand running and rebuilds whenever a file the build read
 changes: the document, its linked figures and pictures, the bibliography and
 CSL, the bundle's brand.yaml and logos. The set is taken from each build, so a
-figure linked a minute ago is watched from the next save. A failed build prints
-its error and leaves the last good PDF where it was; the output is replaced by
-rename, so a viewer that reloads on change (zathura, evince) never reads half a
-file. Ctrl-C stops it.
+figure linked a minute ago is watched from the next save. The output is
+replaced by rename, so a viewer that reloads on change (zathura, evince) never
+reads half a file. Ctrl-C stops it.
+
+A failed build, watched or not, exits non-zero and prints its error, and the
+PDF it would have written opens on that error: a red page with the message,
+its fix and the source lines it names, then the last good build's pages (none
+if there was none). The next good build replaces it whole. The .docx, .pptx
+and .epub are left as they were.
 
     mdbrand build informe.md --watch`,
 		Args: usageArgs(cobra.ExactArgs(1)),
@@ -294,7 +299,7 @@ file. Ctrl-C stops it.
 				rep, err := build.Run(o)
 				stamp := start.Format("15:04:05")
 				if err != nil {
-					fmt.Fprintf(errOut, "%s  build failed, last good PDF kept:\n%v\n", stamp, err)
+					fmt.Fprintf(errOut, "%s  build failed:\n%v\n", stamp, err)
 				} else {
 					fmt.Fprintf(cmd.OutOrStdout(), "%s  %.1fs  ", stamp, time.Since(start).Seconds())
 					printReport(cmd.OutOrStdout(), errOut, rep)
