@@ -4,6 +4,17 @@ Part of the [mdbrand](../README.md) manual.
 
 ## Troubleshooting
 
+**The PDF opens on a red `MDBRAND BUILD FAILED` page** — the last build
+failed. The page holds the same message the terminal printed, with its fix,
+and, when the message names a line, the source lines around it with that one
+marked; the pages after it are the last good build, whose time the page
+gives. Nothing of the failed build is in it. Fix the source and build again:
+the next good build replaces the whole file. A failed build left the old PDF
+as it was until v0.48, and a reader with it open saw the old document as if
+nothing had happened; the error was in a terminal, or an agent's
+transcript, found hours later. The .docx, .pptx and .epub are still left as
+they were.
+
 **`the font has no glyph for N character(s)`** — the text uses a character the
 body font lacks; it would print as nothing. Change the character (`[ ]` beats a
 missing `☐`, and takes a ballpoint tick better), set a `fonts.body` that
