@@ -31,7 +31,8 @@ func layout(pages ...[]string) string {
 
 // A page that ends on a heading or on a table's caption, above the running
 // footer, is named; one that ends on text, on a bullet that repeats a
-// heading, on a number before a heading's word, the cover and the last page
+// heading, on a number before a heading's word, on a paragraph's last line
+// that folds to a heading ("data." for Data), the cover and the last page
 // are not — nor is the footer lost among more pages of figures alone.
 func TestStrandedAtFoot(t *testing.T) {
 	bbox := layout(
@@ -42,6 +43,8 @@ func TestStrandedAtFoot(t *testing.T) {
 		[]string{"60:Rows.", "700:Text of the page.", "800:Confidencial 5"},
 		[]string{"60:Rows.", "700:Albacete 2023, 4 escaños.", "800:Confidencial 7"},
 		[]string{"60:Rows.", "700:>• Arquitectura", "800:Confidencial 8"},
+		[]string{"60:Rows.", "690:shifts the number enough to explain why debates stay divided on the same", "700:data.", "800:Confidencial 9"},
+		[]string{"60:Rows.", "700:Estado.", "800:Confidencial 10"},
 		[]string{"300:Figure 1: a page of figures alone, with no footer."},
 		[]string{"300:Figure 2: another."},
 		[]string{"300:Figure 3: and another, more than the pages of text."},
@@ -50,12 +53,10 @@ func TestStrandedAtFoot(t *testing.T) {
 		[]string{"300:Figure 6."},
 		[]string{"300:Figure 7."},
 		[]string{"300:Figure 8."},
-		[]string{"300:Figure 9."},
-		[]string{"300:Figure 10."},
 		[]string{"60:Rows.", "700:4. Arquitectura", "800:Confidencial 16"},
 		[]string{"60:Rows.", "700:4. Arquitectura", "800:Confidencial 6"},
 	)
-	got := strandedAtFoot(bbox, []string{"Cartera y estado", "Arquitectura", "Estado", "Escaños"}, []string{"Cartera de evolutivos."})
+	got := strandedAtFoot(bbox, []string{"Cartera y estado", "Arquitectura", "Estado", "Escaños", "Data"}, []string{"Cartera de evolutivos."})
 	want := []string{
 		`page 2 ends on the heading "Cartera y estado"; its text is on page 3`,
 		`page 3 ends on the caption "Cartera de evolutivos."; its table is on page 4`,
