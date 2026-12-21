@@ -716,10 +716,15 @@ Do not relax one without understanding what it cost.
     opens on a red page drawn by rsvg-convert — no engine that may be what
     failed — with the message, and the source lines around a line it names
     (`failedLine`; a line inside a d2 block is the block's, not the
-    Markdown's), then the last good pages, joined by poppler's pdfseparate
-    and pdfunite. The page carries `MDBRAND BUILD FAILED`, so a second
-    failure replaces it rather than stacking, and the good build's time,
-    which the file's own no longer is. A wrong command line (exit 2) built
+    Markdown's), then the last good pages, joined by poppler's pdfunite.
+    A viewer that reloads keeps the reader on their page, where the first
+    page's mark went unseen: every old page is framed in red under a strip,
+    through pdftocairo's SVG and rsvg-convert, since no tool here draws over
+    a PDF — its text in outlines, a stale preview. The page carries
+    `MDBRAND BUILD FAILED`, so a second failure replaces it rather than
+    stacking, and the good build is kept clean in the user's cache
+    (`lastgood/`) at the first failure, with its time, so the next failure
+    stamps that copy and not the stamped pages again. A wrong command line (exit 2) built
     nothing to show. The .docx, .pptx and .epub are left as they were.
     → `internal/build/failpage_test.go`, the error-page check in
     `scripts/torture.sh`.

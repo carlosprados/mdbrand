@@ -259,7 +259,9 @@ reads half a file. Ctrl-C stops it.
 A failed build, watched or not, exits non-zero and prints its error, and the
 PDF it would have written opens on that error: a red page with the message,
 its fix and the source lines it names, then the last good build's pages (none
-if there was none). The next good build replaces it whole. The .docx, .pptx
+if there was none), each framed in red under a strip saying so, since a viewer
+that reloads keeps you on the page you were reading. The next good build
+replaces it whole. The .docx, .pptx
 and .epub are left as they were.
 
     mdbrand build informe.md --watch`,

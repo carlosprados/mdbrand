@@ -38,7 +38,8 @@ a build that would print a defective document fails naming the fix.
 
    On any non-zero status the PDF opens on a red **MDBRAND BUILD FAILED**
    page — the message, and the source lines it names — before the last good
-   build's pages, so a user with it open sees the failure. Never hand that
+   build's pages, each framed in red under a "BUILD FAILED" strip, so a user
+   with it open sees the failure on whatever page they are reading. Never hand that
    PDF over as the document: fix the source and build again until it exits 0.
 
 5. **Look at the pages before calling it done.** A zero exit says the build

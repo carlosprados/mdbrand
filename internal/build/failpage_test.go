@@ -55,3 +55,17 @@ func TestFailSVGEscapes(t *testing.T) {
 		t.Errorf("not escaped: %s", svg)
 	}
 }
+
+// The stamp goes inside the page's own <svg>, sized to it, after what it
+// covers, so it is drawn over the page.
+func TestStampSVG(t *testing.T) {
+	page := `<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="595.28" height="841.89" viewBox="0 0 595.28 841.89"><g/></svg>`
+	got, ok := stampSVG(page, time.Date(2026, 12, 21, 9, 5, 0, 0, time.UTC), "2026-12-21 08:00:00")
+	if !ok || !strings.HasSuffix(got, "</svg>") || !strings.Contains(got, `<g/><rect x="3" y="3" width="589.28" height="835.89"`) ||
+		!strings.Contains(got, "MDBRAND BUILD FAILED 09:05:00 — this page is the last good build, of 2026-12-21 08:00:00") {
+		t.Errorf("stamp: %s", got)
+	}
+	if _, ok := stampSVG("<svg></svg>", time.Now(), ""); ok {
+		t.Error("a page with no size was stamped")
+	}
+}
