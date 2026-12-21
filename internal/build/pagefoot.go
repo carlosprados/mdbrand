@@ -139,10 +139,11 @@ func endsOn(body []proofRow, texts []string, kind string, left float64, label fu
 		for _, r := range body[len(body)-k:] {
 			parts = append(parts, r.text)
 		}
-		s := foldText(strings.Join(parts, " "))
+		raw := strings.Join(parts, " ")
+		s := foldText(raw)
 		for _, t := range texts {
 			f := foldText(t)
-			if utf8.RuneCountInString(f) < 2 || !strings.HasSuffix(s, f) {
+			if utf8.RuneCountInString(f) < 2 || !strings.HasSuffix(s, f) || endsProse(raw, t) {
 				continue
 			}
 			if label(strings.TrimSuffix(s, f)) {
@@ -151,6 +152,17 @@ func endsOn(body []proofRow, texts []string, kind string, left float64, label fu
 		}
 	}
 	return "", false
+}
+
+// endsProse says whether row ends in a mark of punctuation that text, as
+// written, does not end in. Folding drops punctuation, so the last line of a
+// paragraph, "data.", read as the heading "Data" three pages back, and an IB
+// essay stopped on a heading that was not at the foot. A heading prints its
+// text's own last character; prose ends in a sentence's mark.
+func endsProse(row, text string) bool {
+	r, _ := utf8.DecodeLastRuneInString(strings.TrimSpace(row))
+	t, _ := utf8.DecodeLastRuneInString(strings.TrimSpace(text))
+	return strings.ContainsRune(".,;:!?", r) && r != t
 }
 
 // isNumber is what may print before a heading's text, folded: nothing, a
