@@ -1,6 +1,8 @@
 package build
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"html"
 	"os"
@@ -20,8 +22,11 @@ import (
 // terminal, or in an agent's transcript, and found hours later. So a failed
 // build puts the error where the reader is looking. The PDF opens on a page
 // that names the failure, its fix and the source lines it points at, and the
-// last good build's pages follow it. The build still exits non-zero: nothing
-// broken is passed as good, and nothing new is published.
+// last good build's pages follow it, each framed in red under a strip that
+// says the build failed: a viewer that reloads keeps the reader on the page
+// they were reading, and a mark on the first page alone went unseen. The
+// build still exits non-zero: nothing broken is passed as good, and nothing
+// new is published.
 
 // failMarker is on every error page, so the next failure replaces it rather
 // than stacking a second one over the first.
@@ -42,16 +47,16 @@ func failPage(o Options, failed error, now time.Time) string {
 	defer os.RemoveAll(dir)
 	// poppler's tools run in the temporary directory: a relative path to the
 	// last good PDF led nowhere, and the page went out alone.
-	old, when := lastGood(dir, mustAbs(out))
+	old, when := lastGood(mustAbs(out))
 	svg := filepath.Join(dir, "fail.svg")
 	page := filepath.Join(dir, "fail.pdf")
-	if os.WriteFile(svg, []byte(failSVG(o.Input, failed.Error(), now, when, len(old) > 0)), 0o644) != nil ||
+	if os.WriteFile(svg, []byte(failSVG(o.Input, failed.Error(), now, when, old != "")), 0o644) != nil ||
 		run.Quiet(dir, "rsvg-convert", "-f", "pdf", "-o", page, svg) != nil {
 		return ""
 	}
-	if len(old) > 0 {
+	if old != "" {
 		joined := filepath.Join(dir, "joined.pdf")
-		if run.Quiet(dir, "pdfunite", append(append([]string{page}, old...), joined)...) == nil {
+		if run.Quiet(dir, "pdfunite", page, stampPages(dir, old, now, when), joined) == nil {
 			page = joined
 		}
 	}
@@ -80,36 +85,100 @@ func failedPDFPath(o Options) string {
 	return out
 }
 
-// lastGood splits the PDF already at out into its pages, without an error
-// page an earlier failure put there, and says when that good build was
-// made: the file's time, or the time the earlier error page carries, since
-// the file's is then the failure's. No pages when there is no PDF yet, or
-// poppler's tools are absent or refuse it.
-func lastGood(dir, out string) (pages []string, when string) {
+// lastGood is a clean copy of the last good build and when it was made, or
+// "" when there is none. The PDF at out is that build unless an earlier
+// failure marked it; then the copy kept in the cache at that failure is, and
+// its pages are stamped once, not again over their own stamp.
+func lastGood(out string) (pdf, when string) {
+	cache := goodCachePath(out)
 	st, err := os.Stat(out)
-	if err != nil || run.Missing("pdftotext", "pdfseparate", "pdfunite") != nil {
-		return nil, ""
+	if err != nil || cache == "" || run.Missing("pdftotext", "pdfunite") != nil {
+		// No PDF: a copy kept for an earlier one would show another document.
+		if cache != "" {
+			os.Remove(cache)
+		}
+		return "", ""
 	}
 	first, err := run.Stdout("", "pdftotext", "-l", "1", out, "-")
 	if err != nil {
-		return nil, ""
+		return "", ""
 	}
-	from, when := "1", st.ModTime().Format("2006-01-02 15:04:05")
-	if strings.Contains(string(first), failMarker) {
-		from, when = "2", ""
-		if m := goodTimeRe.FindStringSubmatch(string(first)); m != nil {
-			when = m[1]
+	if !strings.Contains(string(first), failMarker) {
+		if os.MkdirAll(filepath.Dir(cache), 0o755) != nil || copyFile(out, cache) != nil {
+			return "", ""
 		}
+		_ = os.Chtimes(cache, st.ModTime(), st.ModTime())
+		return cache, st.ModTime().Format("2006-01-02 15:04:05")
 	}
-	if run.Quiet(dir, "pdfseparate", "-f", from, out, filepath.Join(dir, "old-%04d.pdf")) != nil {
-		return nil, ""
+	kept, err := os.Stat(cache)
+	if err != nil {
+		return "", ""
 	}
-	pages, _ = filepath.Glob(filepath.Join(dir, "old-*.pdf"))
-	slices.Sort(pages)
-	return pages, when
+	return cache, kept.ModTime().Format("2006-01-02 15:04:05")
 }
 
-var goodTimeRe = regexp.MustCompile(`last good build, of (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)`)
+// goodCachePath is where the last good build of out is kept while it fails:
+// one file per output, named by its path.
+func goodCachePath(out string) string {
+	dir, err := os.UserCacheDir()
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256([]byte(out))
+	return filepath.Join(dir, "mdbrand", "lastgood", hex.EncodeToString(sum[:8])+".pdf")
+}
+
+// stampPages frames every page of pdf in red under a strip that says the
+// build failed. No tool here draws over a PDF: each page goes to an SVG
+// through pdftocairo, takes the stamp, and comes back through rsvg-convert,
+// its text in outlines — these pages are a stale preview, not the document.
+// The pages go unstamped when a tool is missing or refuses them.
+func stampPages(dir, pdf string, now time.Time, when string) string {
+	if run.Missing("pdfseparate", "pdftocairo") != nil ||
+		run.Quiet(dir, "pdfseparate", pdf, filepath.Join(dir, "old-%04d.pdf")) != nil {
+		return pdf
+	}
+	pages, _ := filepath.Glob(filepath.Join(dir, "old-*.pdf"))
+	slices.Sort(pages)
+	var svgs []string
+	for _, pg := range pages {
+		svg := strings.TrimSuffix(pg, ".pdf") + ".svg"
+		raw, err := run.Stdout(dir, "pdftocairo", "-svg", pg, "-")
+		if err != nil {
+			return pdf
+		}
+		stamped, ok := stampSVG(string(raw), now, when)
+		if !ok || os.WriteFile(svg, []byte(stamped), 0o644) != nil {
+			return pdf
+		}
+		svgs = append(svgs, svg)
+	}
+	stale := filepath.Join(dir, "stale.pdf")
+	if run.Quiet(dir, "rsvg-convert", append([]string{"-f", "pdf", "-o", stale}, svgs...)...) != nil {
+		return pdf
+	}
+	return stale
+}
+
+var svgSizeRe = regexp.MustCompile(`<svg[^>]*?width="([0-9.]+)(?:pt)?"[^>]*?height="([0-9.]+)(?:pt)?"`)
+
+// stampSVG draws the frame and the strip over one page, in its own points.
+func stampSVG(svg string, now time.Time, when string) (string, bool) {
+	m := svgSizeRe.FindStringSubmatch(svg)
+	end := strings.LastIndex(svg, "</svg>")
+	if m == nil || end < 0 {
+		return "", false
+	}
+	w, _ := strconv.ParseFloat(m[1], 64)
+	h, _ := strconv.ParseFloat(m[2], 64)
+	words := fmt.Sprintf("%s %s — this page is the last good build, of %s. The error is on page 1.",
+		failMarker, now.Format("15:04:05"), when)
+	stamp := fmt.Sprintf(`<rect x="3" y="3" width="%.2f" height="%.2f" fill="none" stroke="%s" stroke-width="6"/>`+
+		`<rect x="0" y="0" width="%.2f" height="20" fill="%s"/>`+
+		`<text x="%.2f" y="13.5" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#FFFFFF" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">%s</text>`,
+		w-6, h-6, failRed, w, failRed, w/2, html.EscapeString(words))
+	return svg[:end] + stamp + svg[end:], true
+}
 
 // sourceLineRe finds the line an error names: "x.md line 12", "line 12:".
 // "line 3 of the d2 block" counts inside a block, not in the Markdown, and

@@ -1666,7 +1666,9 @@ fi
 # A failed build left the last good PDF as it was, and a reader with it open
 # saw the old document as if nothing had happened. The PDF now opens on an
 # error page — the message, and the source lines it names — before the last
-# good pages; a second failure replaces that page rather than adding one.
+# good pages, each framed and stamped, since a viewer that reloads keeps the
+# reader where they were; a second failure replaces that page rather than
+# adding one, and stamps the clean copy, not the stamped pages again.
 mkdir -p "$work/failpage"
 fp="$work/failpage/doc.md"
 printf -- '---\ntitle: Failing\nmdbrand:\n  brand: none\n---\n\n# One {#sec:one}\n\nText.\n\n# Two\n\nMore text.\n' >"$fp"
@@ -1679,10 +1681,12 @@ st1=$?
 st2=$?
 pages="$(pdfinfo "$work/failpage/doc.pdf" 2>/dev/null | awk '/^Pages:/ {print $2}')"
 first="$(pdftotext -l 1 "$work/failpage/doc.pdf" - 2>/dev/null | tr '\n' ' ')"
+second="$(pdftotext -f 2 -l 2 "$work/failpage/doc.pdf" - 2>/dev/null | tr '\n' ' ')"
 if [ "$st1" -ne 0 ] && [ "$st2" -ne 0 ] && [ -n "$good" ] && [ "$pages" = $((good + 1)) ] &&
 	has -F 'MDBRAND BUILD FAILED' <<<"$first" && has -F 'doc.md, line 13' <<<"$first" &&
-	has -F 'See @sec:one.' <<<"$first" && has -F 'last good build, of' <<<"$first"; then
-	ok "a failed build exits non-zero and its PDF opens on the error and its line, then the last good pages"
+	has -F 'See @sec:one.' <<<"$first" && has -F 'last good build, of' <<<"$first" &&
+	[ "$(grep -o 'MDBRAND BUILD FAILED' <<<"$second" | wc -l)" = 1 ] && has -F 'The error is on page 1' <<<"$second"; then
+	ok "a failed build exits non-zero and its PDF opens on the error and its line, then the last good pages, each stamped once"
 else
 	bad "error page: exit $st1/$st2, $pages page(s) after $good good; page 1: ${first:0:200}"
 fi
