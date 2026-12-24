@@ -654,6 +654,13 @@ if [ $status -eq 0 ]; then
 		else
 			bad "$f: references not numbered: $(grep -oE '.{0,30}(@|\{#)(fig|tbl|eq):.{0,20}' <<<"$t" | head -2)"
 		fi
+		# Typst printed a group as its source, "[@fig:flow; …]", and dropped
+		# a lone reference's prefix, exit 0: crossref's words on every output.
+		if has -F 'Grouped, figures 1, 2, table 1 read as one, and see 2 keeps' <<<"$t"; then
+			ok "$f: a group reads figures 1, 2, table 1, and a prefix replaces the word"
+		else
+			bad "$f: a group or a prefixed reference misprinted: $(grep -oE 'Grouped,.{0,60}' <<<"$t" | head -1)"
+		fi
 	done
 fi
 
