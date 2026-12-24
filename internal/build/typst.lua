@@ -16,6 +16,7 @@ local alt = false
 -- prefixes: "la [@tbl:x] resume" reads "la tabla 1.1 resume". mdbrand writes
 -- the document's language's in.
 local words = { fig = "figura", tbl = "tabla", eq = "ecuación", sec = "sección" }
+local plurals = { fig = "figuras", tbl = "tablas", eq = "ecuaciones", sec = "secciones" }
 
 -- asText prints a citation as written when there is no bibliography, as
 -- XeLaTeX's writer does; Typst's #cite stopped the build for want of one.
@@ -30,21 +31,67 @@ local function asText(c)
   return c.content
 end
 
+local function kindOf(cit)
+  local kind = cit.id:match("^(%a+):")
+  if kind and words[kind] then return kind end
+end
+
+local function number(cit)
+  return pandoc.RawInline("typst", "#ref(<" .. cit.id .. ">, supplement: none)")
+end
+
+-- grouped writes [@fig:a; @fig:b; @tbl:t] as pandoc-crossref does for the
+-- PDF of XeLaTeX, the .docx and the .epub: "figuras 1, 2, tabla 1". A run of
+-- one kind takes its word once, plural for more than one; numbers in the
+-- order written, no ranges; -@ takes no word, and a prefix ("véase") is
+-- printed in the word's place, in a run of its own. Typst printed the whole
+-- group as its source, brackets and all, exit 0, and dropped a lone
+-- reference's prefix ("figura 1" where XeLaTeX read "véase 1").
+local function grouped(cits)
+  local runs = {}
+  for _, cit in ipairs(cits) do
+    local kind = kindOf(cit)
+    local bare = cit.mode == "SuppressAuthor"
+    local last = runs[#runs]
+    if #cit.prefix == 0 and last and not last.prefix and last.kind == kind and last.bare == bare then
+      table.insert(last.cits, cit)
+    else
+      table.insert(runs, { kind = kind, bare = bare, cits = { cit },
+        prefix = #cit.prefix > 0 and cit.prefix or nil })
+    end
+  end
+  local out = pandoc.Inlines({})
+  for i, run in ipairs(runs) do
+    if i > 1 then out:extend({ pandoc.Str(","), pandoc.Space() }) end
+    if run.prefix then
+      out:extend(run.prefix)
+      out:insert(pandoc.Space())
+    elseif not run.bare then
+      out:extend({ pandoc.Str(#run.cits > 1 and plurals[run.kind] or words[run.kind]), pandoc.Space() })
+    end
+    for j, cit in ipairs(run.cits) do
+      if j > 1 then out:extend({ pandoc.Str(","), pandoc.Space() }) end
+      out:insert(number(cit))
+    end
+  end
+  return out
+end
+
 function Cite(c)
-  if #c.citations ~= 1 then
-    if not citeproc then return asText(c) end
-    return nil
+  for _, cit in ipairs(c.citations) do
+    if not kindOf(cit) then
+      if not citeproc then return asText(c) end
+      return nil
+    end
   end
   local cit = c.citations[1]
-  local kind = cit.id:match("^(%a+):")
-  if not kind or not words[kind] then
-    if not citeproc then return asText(c) end
-    return nil
+  if #c.citations > 1 or #cit.prefix > 0 then
+    return grouped(c.citations)
   end
   if cit.mode == "SuppressAuthor" then
-    return pandoc.RawInline("typst", "#ref(<" .. cit.id .. ">, supplement: none)")
+    return number(cit)
   end
-  return pandoc.RawInline("typst", "#ref(<" .. cit.id .. ">, supplement: [" .. words[kind] .. "])")
+  return pandoc.RawInline("typst", "#ref(<" .. cit.id .. ">, supplement: [" .. words[kindOf(cit)] .. "])")
 end
 
 -- styled reports the text of a strong, an emph or a heading, code and math aside, for

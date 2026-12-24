@@ -114,7 +114,10 @@ A report, a note and a thesis number what is labelled — `{#fig:x}` on a
 figure, `{#tbl:x}` on a table's caption, `{#eq:x}` after a display formula,
 `{#sec:x}` on a numbered heading — and `[@fig:x]` or `@fig:x` prints "figure 1"
 in the PDF, the `.docx` and the `.epub`, on either engine, and the caption
-"Figure 1:". In the document's `lang`:
+"Figure 1:". A group, `[@fig:a; @fig:b; @tbl:x]`, prints "figures 1, 2,
+table 1" — the word once per kind, plural for more than one, numbers in
+the order written; `[-@fig:a; -@fig:b]` prints "1, 2", and a prefix takes
+the word's place: `[see @fig:a]` is "see 1". In the document's `lang`:
 
 | lang | in the text | caption |
 |---|---|---|

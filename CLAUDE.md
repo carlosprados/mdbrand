@@ -615,8 +615,14 @@ Do not relax one without understanding what it cost.
     labelled `{#eq:x}`: an IB essay's own "\qquad (11)" printed beside
     Typst's (11), and its unnumbered formulas took numbers its text never
     cited, exit 0. Only a labelled equation is numbered.
+    A group, `[@fig:a; @fig:b]`, printed as its source, brackets and all,
+    and a lone reference's prefix was dropped ("figura 1" where XeLaTeX read
+    "véase 1"), exit 0: typst.lua writes pandoc-crossref's words — a run of
+    one kind takes its word once, plural for more than one, a prefix in the
+    word's place — and both engines print the same.
     → `testdata/fontsize.md`, `traps/typst-latex-var.md`, `testdata/literal-chars.md`,
-    `traps/table-cell-over.md`, `testdata/table-header.md`, `testdata/equations.md`.
+    `traps/table-cell-over.md`, `testdata/table-header.md`, `testdata/equations.md`,
+    `testdata/crossref.md`.
     → `internal/build/typst_fonts_test.go`, and `MDBRAND_ENGINE=typst just
     torture`, which CI's document-typst job runs with its own pandoc. A
     check that reads XeLaTeX's .tex or log is skipped there, saying so; a

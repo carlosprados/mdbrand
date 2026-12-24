@@ -344,6 +344,9 @@ func typstLua(d *doc.File, deck bool) []byte {
 		luaFilter = bytes.Replace(luaFilter,
 			[]byte(`{ fig = "figura", tbl = "tabla", eq = "ecuación", sec = "sección" }`),
 			fmt.Appendf(nil, `{ fig = %q, tbl = %q, eq = %q, sec = %q }`, w.Fig, w.Tbl, w.Eq, w.Sec), 1)
+		luaFilter = bytes.Replace(luaFilter,
+			[]byte(`{ fig = "figuras", tbl = "tablas", eq = "ecuaciones", sec = "secciones" }`),
+			fmt.Appendf(nil, `{ fig = %q, tbl = %q, eq = %q, sec = %q }`, w.Figs, w.Tbls, w.Eqs, w.Secs), 1)
 	}
 	return luaFilter
 }
