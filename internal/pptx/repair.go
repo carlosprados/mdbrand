@@ -38,7 +38,7 @@ func Repair(b []byte, l Look) ([]byte, []string, error) {
 		p.setBytes(name, raw)
 	}
 	if len(l.media()) > 0 {
-		addPNGType(p)
+		addImageTypes(p)
 	}
 	var warns, overlaps []string
 	for _, name := range slideNames(p) {

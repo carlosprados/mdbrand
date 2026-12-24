@@ -303,6 +303,10 @@ func docxLogoFile(src, work, stem string) (string, error) {
 	switch strings.ToLower(filepath.Ext(src)) {
 	case ".png":
 		return name, copyFile(src, filepath.Join(work, name))
+	case ".jpg", ".jpeg":
+		// slides.art, a photograph: kept as a JPEG, since as a PNG it weighed
+		// several times as much. pptx.Look names its media by its bytes.
+		return stem + ".jpg", copyFile(src, filepath.Join(work, stem+".jpg"))
 	case ".svg":
 		if err := fig.RefuseMasksIn(src, "logo "+filepath.Base(src)); err != nil {
 			return "", err

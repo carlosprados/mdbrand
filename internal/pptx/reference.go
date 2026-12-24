@@ -12,8 +12,18 @@ import (
 const (
 	mediaLogo      = "ppt/media/mdbrand-logo.png"
 	mediaCoverLogo = "ppt/media/mdbrand-cover-logo.png"
-	mediaArt       = "ppt/media/mdbrand-art.png"
 )
+
+// artName is the art's file in ppt/media: a JPEG keeps its own format, since
+// the content type is read off the extension.
+func (l Look) artName() string {
+	if isJPEG(l.Art) {
+		return "mdbrand-art.jpg"
+	}
+	return "mdbrand-art.png"
+}
+
+func isJPEG(b []byte) bool { return len(b) > 3 && b[0] == 0xFF && b[1] == 0xD8 && b[2] == 0xFF }
 
 func (l Look) media() map[string][]byte {
 	m := map[string][]byte{}
@@ -24,7 +34,7 @@ func (l Look) media() map[string][]byte {
 		m[mediaCoverLogo] = l.CoverLogo
 	}
 	if l.Art != nil {
-		m[mediaArt] = l.Art
+		m["ppt/media/"+l.artName()] = l.Art
 	}
 	return m
 }
@@ -94,7 +104,7 @@ func Reference(base []byte, l Look) ([]byte, error) {
 	for name, raw := range l.media() {
 		p.setBytes(name, raw)
 	}
-	addPNGType(p)
+	addImageTypes(p)
 	return p.bytes()
 }
 
@@ -249,7 +259,7 @@ func cover(p *pkg, part string, title bool, l Look) string {
 	if l.Art != nil && l.ArtAspect > 0 {
 		w := SlideHMM / l.ArtAspect
 		art += picture(80, "mdbrand art", "rIdMdArt", SlideWMM-w, 0, w, SlideHMM)
-		addRel(p, rels, "rIdMdArt", "../media/mdbrand-art.png")
+		addRel(p, rels, "rIdMdArt", "../media/"+l.artName())
 	}
 	if title && l.CoverLogo != nil {
 		art += picture(81, "mdbrand cover logo", "rIdMdCoverLogo", l.MarginMM, l.MarginMM, l.CoverLogoWMM, l.CoverLogoWMM*l.CoverAspect)
@@ -341,11 +351,21 @@ func addRel(p *pkg, part, id, target string) {
 		`<Relationship Id="`+id+`" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="`+target+`"/></Relationships>`, 1))
 }
 
-func addPNGType(p *pkg) {
+// addImageTypes declares the content types of the brand's media: PowerPoint
+// refuses a package holding a file whose extension it has no type for. jpg
+// only where a JPEG art is held, so a deck without one keeps its bytes.
+func addImageTypes(p *pkg) {
+	addType(p, "png", "image/png")
+	if p.parts["ppt/media/mdbrand-art.jpg"] != nil {
+		addType(p, "jpg", "image/jpeg")
+	}
+}
+
+func addType(p *pkg, ext, typ string) {
 	const name = "[Content_Types].xml"
 	ct := p.get(name)
-	if strings.Contains(ct, `Extension="png"`) {
+	if strings.Contains(ct, `Extension="`+ext+`"`) {
 		return
 	}
-	p.set(name, strings.Replace(ct, "<Default ", `<Default Extension="png" ContentType="image/png"/><Default `, 1))
+	p.set(name, strings.Replace(ct, "<Default ", `<Default Extension="`+ext+`" ContentType="`+typ+`"/><Default `, 1))
 }

@@ -20,7 +20,8 @@ type Slides struct {
 	// Logo is a variant of the mark for that background. Absent, the bundle's
 	// own logo is used, and checked against the background in its place.
 	Logo string `yaml:"logo"`
-	// Art is bled to the right edge of the title and section slides.
+	// Art is bled to the right edge of the title and section slides: an
+	// SVG, PDF, PNG or, being often a photograph, a JPEG.
 	Art string `yaml:"art"`
 
 	LogoWidth      string `yaml:"logo_width"`       // footer of every slide
@@ -84,10 +85,10 @@ func (b *Brand) CheckSlides() (problems, warnings []string) {
 	s := b.Slides
 	add := func(dst *[]string, f string, a ...any) { *dst = append(*dst, fmt.Sprintf(f, a...)) }
 	if s.Logo != "" {
-		checkArtwork("slides.logo", b.SlideLogoPath(), &problems, &warnings)
+		checkArtwork("slides.logo", b.SlideLogoPath(), false, &problems, &warnings)
 	}
 	if art := b.SlideArtPath(); art != "" {
-		checkArtwork("slides.art", art, &problems, &warnings)
+		checkArtwork("slides.art", art, true, &problems, &warnings)
 	}
 	for label, v := range map[string]string{"slides.background": s.Background, "slides.foreground": s.Foreground} {
 		if v != "" && !hexRe.MatchString(v) {

@@ -12,7 +12,8 @@ package imgsize
 import (
 	"fmt"
 	"image"
-	_ "image/png" // registers the PNG decoder for image.DecodeConfig
+	_ "image/jpeg" // registers the JPEG decoder for image.DecodeConfig: slides.art
+	_ "image/png"  // registers the PNG decoder for image.DecodeConfig
 	"os"
 	"path/filepath"
 	"regexp"
@@ -94,7 +95,7 @@ func Aspect(path string) (float64, error) {
 	return h / w, nil
 }
 
-// Of returns the intrinsic width and height of an SVG, PNG or PDF, each in its
+// Of returns the intrinsic width and height of an SVG, PNG, JPEG or PDF, each in its
 // own natural unit: pixels for a bitmap, user units for an SVG, points for a
 // PDF page.
 func Of(path string) (w, h float64, err error) {
@@ -106,7 +107,7 @@ func Of(path string) (w, h float64, err error) {
 		}
 		w, h, _, err := SVG(string(raw))
 		return w, h, err
-	case ".png":
+	case ".png", ".jpg", ".jpeg":
 		f, err := os.Open(path)
 		if err != nil {
 			return 0, 0, err

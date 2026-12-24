@@ -114,6 +114,11 @@ stops a deck, and so does an SVG logo with any fill under 3:1 against it —
 a warning. A fault in this section stops only decks; `mdbrand brand validate`
 shows it for every bundle.
 
+`art` is an SVG, a PDF, a PNG or — since it is often a photograph — a JPEG,
+which the PDF and the .pptx carry as it is: a cover photo as a PNG made each
+deck ten times the size. A logo is line art, which JPEG blurs, so the marks
+stay refused as JPEGs.
+
 A square or tall mark at the default 34 mm is 34 mm high, a third of the
 slide, and fills the title slide by itself. When the title slide does not fit
 and drawing the mark narrower would make the room, the build says so with the
