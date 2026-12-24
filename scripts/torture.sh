@@ -1403,6 +1403,29 @@ if [ $status -eq 0 ]; then
 	fi
 fi
 
+# A photograph as slides.art: a JPEG, carried as it is into the PDF (whose
+# covers embed it with DCT, not re-encoded) and into the .pptx (as a .jpg
+# part with its content type, which PowerPoint requires).
+echo
+echo "testdata/slides.md --brand deck-photo --to pdf,pptx — a JPEG as the cover art"
+out="$("$bin" build "$root/testdata/slides.md" --brands-dir "$root/testdata/brands" --brand deck-photo \
+	--to pdf,pptx -o "$work/slides-photo.pdf" 2>&1)"
+status=$?
+if [ $status -eq 0 ]; then ok "builds"; else
+	bad "build failed (exit $status)"; printf '%s\n' "$out" | sed 's/^/        /'
+fi
+if [ $status -eq 0 ]; then
+	if command -v pdfimages >/dev/null; then
+		pdfimages -f 1 -l 1 -list "$work/slides-photo.pdf" | awk 'NR>2 && $4==240 && $5==480' | has -w jpeg \
+			&& ok "the title slide carries the photograph as a JPEG" || bad "the title slide lost the photograph, or re-encoded it"
+	fi
+	if command -v unzip >/dev/null; then
+		unzip -l "$work/slides-photo.pptx" | has -F 'ppt/media/mdbrand-art.jpg' && ok "the .pptx holds the art as a .jpg" || bad "the .pptx lacks mdbrand-art.jpg"
+		unzip -p "$work/slides-photo.pptx" '\[Content_Types\].xml' | has -F 'Extension="jpg" ContentType="image/jpeg"' \
+			&& ok "the .pptx declares jpg" || bad "the .pptx does not declare jpg, and PowerPoint refuses it"
+	fi
+fi
+
 # -------------------------------------------------------------------- the epub
 # The document for an e-reader, beside the PDF: the PDF must not move for it,
 # and the package must validate (the build runs epubcheck), carry a date and

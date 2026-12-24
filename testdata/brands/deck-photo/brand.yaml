@@ -1,0 +1,21 @@
+# The deck bundle with a photograph as its cover art: slides.art is a JPEG,
+# which the PDF and the .pptx must carry as it is. As a PNG, a cover photo
+# made every deck ten times the size.
+name: deck-photo
+display_name: Deck
+logo: logo.svg
+colors:
+  primary: "E8710A"
+  text: "3A3F44"
+  rule: "C0C0C0"
+  accent: "A8520A"
+fonts:
+  body: DejaVu Sans
+  office:
+    body: DejaVu Sans
+    display: DejaVu Sans
+    mono: DejaVu Sans Mono
+slides:
+  background: "1F2328"
+  foreground: "F2F2F2"
+  art: art.jpg

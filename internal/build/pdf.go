@@ -765,6 +765,9 @@ func prepareLogoFile(b *brand.Brand, work, src, stem string) (string, error) {
 		return stem + ".pdf", copyFile(src, filepath.Join(work, stem+".pdf"))
 	case ".png":
 		return stem + ".png", copyFile(src, filepath.Join(work, stem+".png"))
+	case ".jpg", ".jpeg":
+		// slides.art alone: brand validation refuses a JPEG mark.
+		return stem + ".jpg", copyFile(src, filepath.Join(work, stem+".jpg"))
 	case ".svg":
 		// rsvg-convert runs with the work directory as its cwd, so it is given
 		// the bare name: handing it the joined path made `--work ./out` write to

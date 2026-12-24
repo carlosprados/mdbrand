@@ -122,8 +122,33 @@ func TestReference(t *testing.T) {
 	if !bytes.Equal(p.parts[mediaLogo], look.Logo) || !strings.Contains(p.get("[Content_Types].xml"), `Extension="png"`) {
 		t.Error("the logo is not in the reference as a PNG part")
 	}
+	if strings.Contains(p.get("[Content_Types].xml"), `Extension="jpg"`) {
+		t.Error("a deck without a JPEG declares jpg, and its .pptx moved for nothing")
+	}
 	if !strings.Contains(p.get("ppt/slideMasters/_rels/slideMaster1.xml.rels"), "../media/mdbrand-logo.png") {
 		t.Error("the master does not relate the logo")
+	}
+}
+
+// A photograph as slides.art stays a JPEG on the covers: named .jpg, its
+// type declared, since PowerPoint refuses a part whose extension has none
+// and LibreOffice opens it regardless.
+func TestReferenceJPEGArt(t *testing.T) {
+	l := look
+	l.Art, l.ArtAspect = []byte("\xff\xd8\xff\xe0 not a whole JPEG"), 2
+	out, err := Reference(base(t), l)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := read(t, out)
+	if !bytes.Equal(p.parts["ppt/media/mdbrand-art.jpg"], l.Art) || p.parts["ppt/media/mdbrand-art.png"] != nil {
+		t.Error("the art is not in the reference as a .jpg part")
+	}
+	if !strings.Contains(p.get("[Content_Types].xml"), `<Default Extension="jpg" ContentType="image/jpeg"/>`) {
+		t.Error("[Content_Types].xml does not declare jpg")
+	}
+	if !strings.Contains(p.get("ppt/slideLayouts/_rels/slideLayout1.xml.rels"), "../media/mdbrand-art.jpg") {
+		t.Error("the title layout does not relate the .jpg art")
 	}
 }
 

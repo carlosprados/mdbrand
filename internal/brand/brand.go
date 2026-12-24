@@ -633,8 +633,11 @@ var hexRe = regexp.MustCompile(`^[0-9A-Fa-f]{6}$`)
 
 // checkArtwork is what every mark a bundle names goes through: the traps below
 // (a bitmap in an SVG coat, the data:img/ MIME type, <foreignObject>) cost
-// exactly as much on the second mark, or a slide's, as on the first.
-func checkArtwork(label, logo string, problems, warnings *[]string) {
+// exactly as much on the second mark, or a slide's, as on the first. photo
+// admits a JPEG: slides.art is often a photograph, which as a PNG weighed
+// 1.8 MB where a JPEG holds it in a fraction; a mark is line art, which JPEG
+// blurs at every edge, so a logo stays refused.
+func checkArtwork(label, logo string, photo bool, problems, warnings *[]string) {
 	add := func(dst *[]string, f string, a ...any) { *dst = append(*dst, fmt.Sprintf(f, a...)) }
 	st, err := os.Stat(logo)
 	if err != nil {
@@ -644,6 +647,11 @@ func checkArtwork(label, logo string, problems, warnings *[]string) {
 	switch strings.ToLower(filepath.Ext(logo)) {
 	case ".pdf", ".png":
 		// Directly embeddable by xelatex.
+	case ".jpg", ".jpeg":
+		if !photo {
+			add(problems, "%s: %s is a JPEG, which blurs a mark's edges; use .svg, .pdf or .png "+
+				"(only slides.art, a picture, may be a JPEG)", label, filepath.Base(logo))
+		}
 	case ".svg":
 		raw, err := os.ReadFile(logo)
 		if err != nil {
@@ -743,7 +751,7 @@ func (b *Brand) Check() (problems, warnings []string) {
 		add(&problems, "page.keep_heading_lines: %d is not a number of lines from 0 (off) to 10", n)
 	}
 
-	checkLogo := func(label, logo string) { checkArtwork(label, logo, &problems, &warnings) }
+	checkLogo := func(label, logo string) { checkArtwork(label, logo, false, &problems, &warnings) }
 
 	if logo := b.LogoPath(); logo == "" {
 		add(&warnings, "logo: none declared — cover and header will carry type only")
